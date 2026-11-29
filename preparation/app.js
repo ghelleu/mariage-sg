@@ -26,6 +26,20 @@ var IC = {
   feuillage: '<path d="M8 36C12 18 26 12 40 12 38 26 30 38 8 36z"/><path d="M8 36L30 18"/>',
   boules: '<circle cx="16" cy="30" r="9"/><circle cx="33" cy="25" r="7"/><path d="M16 21v-9M33 18v-8"/>',
   mousse: '<path d="M6 34c2-8 8-10 12-8 2-6 10-8 14-2 6-2 10 4 10 10z"/>',
+  chaise: '<path d="M14 6v36M34 6v36M14 24h20M14 8h20M14 16h20"/>',
+  serrecable: '<rect x="18" y="20" width="12" height="10" fill="#13200F"/><path d="M21 20c-6-14 12-14 6 0M21 30v14M27 30v14"/>',
+  mousqueton: '<path d="M18 12a6 6 0 0112 0v24a6 6 0 01-12 0z"/><path d="M18 16l4 18"/>',
+  panneau: '<rect x="12" y="6" width="24" height="34"/><path d="M6 44h36"/>',
+  carton: '<rect x="8" y="12" width="32" height="22"/><path d="M14 20h20M14 26h12"/>',
+  trombone: '<path d="M20 40V12a5 5 0 0110 0v24a3 3 0 01-6 0V16"/>',
+  bougie: '<rect x="20" y="16" width="8" height="26"/><path d="M24 16V8"/>',
+  pot: '<path d="M10 20h28l-4 22H14z"/><path d="M24 20V4M24 12l-8-6M24 10l8-5"/>',
+  neon: '<rect x="8" y="18" width="32" height="12" rx="6"/><path d="M24 18V4"/>',
+  guirlande: '<path d="M4 16q20 18 40 0"/><circle cx="12" cy="22" r="3"/><circle cx="24" cy="25" r="3"/><circle cx="36" cy="22" r="3"/>',
+  voilage: '<path d="M6 8h36M10 8c-2 12 2 24-2 36M22 8c-2 12 2 24-2 36M34 8c-2 12 2 24-2 36"/>',
+  telephone: '<rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6"/>',
+  sono: '<rect x="12" y="4" width="24" height="40"/><circle cx="24" cy="30" r="7"/><circle cx="24" cy="14" r="3"/>',
+  chausson: '<path d="M6 32c0-8 8-12 16-12h8c8 0 12 6 12 12v4H6z"/>',
   box: '<rect x="8" y="10" width="32" height="28"/>'
 };
 function icon(k) { return '<svg viewBox="0 0 48 48" fill="none" stroke="#13200F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.box) + '</svg>'; }
@@ -54,21 +68,23 @@ var P = {
 var CHAPS = [
   { k: 'T', t: 'Tables', s: 'Placement, nappes, centres de table' },
   { k: 'C', t: 'Couronne', s: 'La grande couronne de l’Orangerie' },
-  { k: 'D', t: 'Déco et divers', s: 'Cérémonie, numéros de table' },
-  { k: 'R', t: 'Repas', s: 'Courses et cuisine' }
+  { k: 'D', t: 'Déco et divers', s: 'Cérémonie, murs, salons' },
+  { k: 'S', t: 'Sono', s: 'Concept Son' },
+  { k: 'A', t: 'Accueil', s: 'Chambres et arrivées' },
+  { k: 'R', t: 'Repas', s: 'Courses et cuisine' },
+  { k: 'B', t: 'Bascule', s: 'Samedi, de la cérémonie au dîner' }
 ];
 var cer = function (k) { return function () { return FIG.ceremonie(k); }; };
-var couche = function (n) { return function () { return FIG.couche(n); }; };
+var seg = function (n) { return function () { return FIG.crSegment(n); }; };
 
 var F = [
-  { id: 'T01', ch: 'T', t: 'Placer les tables et marquer leur place', when: '10:00', dur: '1 h', ppl: '2–3',
-    mat: [{ t: '8 gommettes bleues', i: 'gommette' }, { t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }],
+  { id: 'T01', ch: 'T', t: 'Placer les tables en mode cérémonie', when: '10:00', dur: '1 h', ppl: '2–3',
+    mat: [{ t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }],
     steps: [
       { t: 'Mettre les 8 tables dans l’Orangerie si elles n’y sont pas.' },
-      { t: 'Mesurer la place de chaque table au dîner, avec les cotes du plan.', v: [['Plan', FIG.planTables], ['Iso', FIG.isoGommette]] },
-      { t: 'Coller une gommette bleue au sol, au centre de chaque table. 8 gommettes.' }
+      { t: 'Les ranger sur les côtés : 4 côté salon, 4 à l’autre bout. Le centre reste libre pour la cérémonie.', v: [['Plan', cer('tables')]] }
     ],
-    note: 'Les tables ne restent pas là : pour la cérémonie, elles sont rangées sur les côtés. Les gommettes servent à les remettre en place pour le dîner.' },
+    note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent. Samedi, les tables passent sous les numéros (B02).' },
 
   { id: 'T02', ch: 'T', t: 'Poser les nappes', when: '11:00', dur: '30 min', ppl: '2', after: ['T01'],
     mat: [{ t: '8 grandes nappes', s: 'Ø 3,05 m', img: P.nappe }],
@@ -77,19 +93,21 @@ var F = [
       { t: 'Poser une nappe sur chaque table, bien centrée.', v: [['Iso', FIG.isoNappe]] }
     ] },
 
-  { id: 'T03', ch: 'T', t: 'Préparer les miroirs', when: 'dès 10:00', dur: '1 h 30', ppl: '1',
+  { id: 'T03', ch: 'T', t: 'Préparer les miroirs des centres de table', when: 'dès 10:00', dur: '1 h 30', ppl: '1',
     mat: [
       { t: '8 plateaux tournants', img: P.plateau }, { t: 'Piles AAA Duracell', s: '3 par plateau', img: P.piles },
-      { t: '8 miroirs ronds', s: 'Ø 30 cm', img: P.miroir }, { t: 'Patins feutre', s: '4 par miroir', img: P.patins },
-      { t: '48 vis M4', s: '6 par miroir', img: P.vis }, { t: 'Super glue', i: 'colle' }, { t: 'Crayon', i: 'crayon' }
+      { t: '8 miroirs ronds', s: 'Ø 30 cm, fragiles', img: P.miroir }, { t: 'Patins feutre', s: '4 par miroir', img: P.patins },
+      { t: '48 vis tête plate', s: '6 par miroir', img: P.vis }, { t: 'Super glue', i: 'colle' }, { t: 'Crayon', i: 'crayon' }
     ],
     steps: [
       { t: 'Mettre 3 piles AAA dans chaque plateau tournant.', v: [['Iso', FIG.isoPiles]] },
-      { t: 'Retourner le miroir, face brillante contre la table. Poser le plateau au centre. Tracer le contour au crayon.' },
+      { t: 'Poser le miroir sur une surface propre, face brillante dessous. Poser le plateau au centre. Tracer le contour au crayon.' },
       { t: 'Coller 4 patins autour du contour, serrés contre le plateau. Enlever le plateau.', v: [['Plan', FIG.planDos], ['Détail A', FIG.detailPatin]] },
-      { t: 'Retourner le miroir. Coller la tête de 6 vis, pointe en haut, bien espacées, pas au centre.', v: [['Plan', FIG.planDessus], ['Coupe A-A', FIG.coupeMiroir], ['Détail B', FIG.detailVis]] },
+      { t: 'Retourner le miroir. Coller 6 vis tête plate, pointe en haut, sur un cercle de Ø 22 cm : une tous les 60°.', v: [['Plan', FIG.planDessus], ['Coupe A-A', FIG.coupeMiroir]] },
+      { t: 'Une petite goutte de colle par vis, pas plus : elle ne doit presque pas dépasser.', v: [['Détail B', FIG.detailVis]] },
       { t: 'Laisser sécher.' }
-    ] },
+    ],
+    note: 'Les miroirs sont fragiles. Les tenir par les bords et ne pas toucher la face brillante.' },
 
   { id: 'T04', ch: 'T', t: 'Préparer les bougeoirs', when: 'dès 10:00', dur: '1 h', ppl: '1',
     mat: [
@@ -97,8 +115,9 @@ var F = [
       { t: '48 bougies bordeaux', img: P.bougies }, { t: 'Couteau', i: 'couteau' }
     ],
     steps: [
-      { t: 'Enlever le pied de chaque bougeoir. Garder la tige et le haut.', v: [['Élévation', FIG.elevBougeoir]] },
-      { t: 'Mettre une bougie bordeaux dans chaque bougeoir. Si elle rentre mal, retailler le bas au couteau.', v: [['Détail C', FIG.detailCoupelle]] },
+      { t: 'Sortir les pièces de chaque bougeoir. Le pied ne sert pas : le mettre de côté.', v: [['Élévation', FIG.elevBougeoir]] },
+      { t: 'Visser la tête sur la tige.' },
+      { t: 'Mettre une bougie bordeaux dans chaque tête. Si elle rentre mal, retailler le bas au couteau.', v: [['Détail C', FIG.detailCoupelle]] },
       { t: 'Faire 8 groupes de 6 bougeoirs, tous de tailles différentes : les 3 tailles du lot A et les 3 du lot B.', v: [['Élévation', FIG.groupe]] }
     ] },
 
@@ -110,15 +129,15 @@ var F = [
       { t: 'Commencer par une seule table pour tester. Couper la mousse si besoin. Puis faire les 7 autres.' }
     ] },
 
-  { id: 'T06', ch: 'T', t: 'Assembler les centres de table', when: 'après T03–T05', dur: '30 min', ppl: '1', after: ['T03', 'T04', 'T05'],
-    mat: [{ t: 'Les 8 miroirs préparés', img: P.miroir }, { t: 'Les 8 groupes de bougeoirs', img: P.bougeoirsA }],
+  { id: 'T06', ch: 'T', t: 'Cacher les centres de table sous les tables', when: 'après T03, T04', dur: '15 min', ppl: '1', after: ['T02', 'T03', 'T04'],
+    mat: [{ t: 'Les 8 miroirs préparés', img: P.miroir }, { t: 'Les 8 plateaux tournants', img: P.plateau }, { t: 'Les 8 groupes de bougeoirs', img: P.bougeoirsA }],
     steps: [
-      { t: 'Poser un plateau tournant au milieu de chaque couronne de mousse.' },
-      { t: 'Poser le miroir dessus : les patins le calent tout seuls.' },
-      { t: 'Enfiler un groupe de 6 bougeoirs sur les vis : jamais deux fois la même taille.', v: [['Éclaté', FIG.eclate], ['Monté', FIG.assemble]] }
-    ] },
+      { t: 'Sous chaque table, au centre : un miroir avec ses vis, un plateau tournant, un groupe de 6 bougeoirs avec leurs bougies.', v: [['Élévation', FIG.t6Sous]] },
+      { t: 'Vérifier que rien ne se voit : la nappe doit tout cacher.' }
+    ],
+    note: 'C’est une surprise. Les centres de table ne s’assemblent que samedi (B06).' },
 
-  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: '14:00', dur: '1 h 30', ppl: '2', who: 'Avec Guillaume',
+  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: '14:00', dur: '1 h', ppl: '2', who: 'Avec Guillaume',
     mat: [
       { t: '41 panneaux de grille', s: 'caisse « bibliothèque »', img: P.grille }, { t: '82 connecteurs', s: 'dans la même caisse', i: 'connecteur' },
       { t: '82 serflex blancs', img: P.serflexBlanc }, { t: 'Pince coupante', i: 'pince' }
@@ -131,38 +150,52 @@ var F = [
       { t: 'Laisser la structure au sol.' }
     ] },
 
-  { id: 'C02', ch: 'C', t: 'Habiller la couronne', when: '15:30', dur: '2 h', ppl: '2', after: ['C01'],
+  { id: 'C02', ch: 'C', t: 'Habiller la couronne', when: '15:00', dur: '2 h', ppl: '2', after: ['C01'],
     mat: [
       { t: 'Grosses branches de sapin', i: 'sapin' }, { t: 'Serflex verts', img: P.serflexVert },
       { t: 'Lierre, houx, gui', s: 'petites branches', i: 'feuillage' }, { t: 'Boules et fleurs', i: 'boules' },
       { t: 'Guirlande lumineuse', s: '23 m', img: P.guirlande }, { t: 'Pince coupante', i: 'pince' }
     ],
     steps: [
-      { t: 'Sapin : attacher les branches avec les serflex verts, toutes dans le même sens, tout le tour et des deux côtés. Le métal ne doit plus se voir.', v: [['Coupe', couche(0)]] },
-      { t: 'Feuillage : ajouter le lierre, le houx, le gui et les petites branches par-dessus.', v: [['Coupe', couche(1)]] },
-      { t: 'Décor : accrocher les boules et les petites fleurs.', v: [['Coupe', couche(2)]] },
-      { t: 'Ajouter les petites guirlandes brillantes.', v: [['Coupe', couche(3)]] },
-      { t: 'En dernier : enrouler la guirlande lumineuse tout autour. Brancher pour tester, puis débrancher.', v: [['Coupe', couche(4)]] }
+      { t: 'Sapin : attacher les branches avec les serflex verts, toutes dans le même sens, tout le tour et des deux côtés. Le métal ne doit plus se voir.', v: [['Iso · un segment', seg(0)]] },
+      { t: 'Feuillage : ajouter le lierre, le houx, le gui et les petites branches par-dessus.', v: [['Iso · un segment', seg(1)]] },
+      { t: 'Décor : accrocher les boules et les petites fleurs.', v: [['Iso · un segment', seg(2)]] },
+      { t: 'Ajouter les petites guirlandes brillantes.', v: [['Iso · un segment', seg(3)]] },
+      { t: 'En dernier : enrouler la guirlande lumineuse tout autour. Brancher pour tester, puis débrancher.', v: [['Iso · un segment', seg(4)]] }
+    ] },
+
+  { id: 'C03', ch: 'C', t: 'Lever et fixer la couronne au plafond', when: 'Vendredi', dur: '', ppl: '', after: ['C02'],
+    mat: [
+      { t: 'Fil de nylon', s: '16 × 5 m', img: P.nylon }, { t: 'Serre-câbles nylon', s: 'fournis avec le fil', i: 'serrecable' },
+      { t: '1 mousqueton', i: 'mousqueton' }, { t: 'Ciseaux', i: 'ciseaux' }
+    ],
+    steps: [
+      { t: 'Couper 16 fils de nylon de 5 m.', v: [['Les fils', FIG.c3Fils]] },
+      { t: 'Plier chaque fil en 2. Le passer en boucle sur le haut de la structure. 16 points, bien espacés tout autour.', v: [['Iso', FIG.c3Iso], ['Détail A', FIG.c3Pli]] },
+      { t: 'Au bout de chaque brin, faire une petite boucle avec un serre-câble. 32 boucles en tout.', v: [['Une boucle', FIG.c3Boucle]] },
+      { t: 'Réunir les 32 boucles dans le mousqueton central.', v: [['Détail B', FIG.c3Mousqueton]] },
+      { t: 'Accrocher le mousqueton au palan : fiche C04.' }
     ] },
 
   { id: 'D01', ch: 'D', t: 'Poser le tapis de la cérémonie', when: '14:00', dur: '15 min', ppl: '2', after: ['T01'],
-    mat: [{ t: 'Le tapis', s: 'apporté par G. et S.', i: 'tapis' }],
+    mat: [{ t: 'Le tapis', s: '2,90 × 3,60 m, apporté par G. et S.', i: 'tapis' }],
     steps: [
-      { t: 'Dérouler le tapis contre les fenêtres, centré devant les deux grandes portes, dans la longueur.', v: [['Plan', cer('tapis')]] }
+      { t: 'Dérouler le tapis contre le mur des fenêtres, devant les deux grandes portes. Le grand côté (3,60 m) le long du mur.', v: [['Plan', cer('tapis')]] }
     ] },
 
   { id: 'D02', ch: 'D', t: 'Installer la banquette en rotin', when: '14:00', dur: '15 min', ppl: '2', after: ['D01'],
-    mat: [{ t: 'Banquette en rotin', s: 'dans le salon', i: 'banquette' }],
+    mat: [{ t: 'La banquette', s: 'dans le salon, celle-ci', img: 'img/banquette.jpg' }],
     steps: [
-      { t: 'Aller chercher la banquette en rotin dans le salon.' },
+      { t: 'Aller chercher la banquette dans le salon : celle de la photo.' },
       { t: 'La poser sur le tapis, devant les grandes portes.', v: [['Plan', cer('banquette')]] }
     ] },
 
   { id: 'D03', ch: 'D', t: 'Installer les 16 bancs', when: '14:00', dur: '1 h 30', ppl: '2',
-    mat: [{ t: '16 bancs', s: 'dans la grange', i: 'banc' }],
+    mat: [{ t: '16 bancs', s: 'dans la grange', i: 'banc' }, { t: '8 chaises pliantes en métal', s: 'si besoin', i: 'chaise' }],
     steps: [
       { t: 'Aller chercher les 16 bancs dans la grange. Les porter dans l’Orangerie, à deux.' },
-      { t: 'Les placer comme sur le plan : 2 blocs de 4 rangées, une allée au centre. 2 bancs bout à bout par rangée.', v: [['Plan', cer('bancs')], ['Rangée', FIG.rangeeBancs]] }
+      { t: 'Les placer comme sur le plan : 2 blocs de 4 rangées, une allée au centre. 2 bancs bout à bout par rangée.', v: [['Plan', cer('bancs')], ['Rangée', FIG.rangeeBancs]] },
+      { t: 'Si besoin, ajouter des chaises pliantes en métal. 8 au total.' }
     ] },
 
   { id: 'D04', ch: 'D', t: 'Suspendre les numéros de table', when: '11:00', dur: '1 h', ppl: '2', after: ['T01'],
@@ -172,10 +205,104 @@ var F = [
     ],
     steps: [
       { t: 'Couper 8 fils de nylon de 5 m.' },
-      { t: 'Personne 1 : poser le mètre laser sur une gommette bleue et viser le plafond.' },
+      { t: 'Mesurer au sol la place du centre de chaque table au dîner, avec les cotes du plan.', v: [['Plan', FIG.planTables]] },
+      { t: 'Personne 1 : poser le mètre laser sur ce point et viser le plafond.' },
       { t: 'Personne 2 : sur l’escabeau, agrafer le fil au point du laser. 2 agrafes.', v: [['Élévation', FIG.elevPlafond], ['Détail E', FIG.detailAgrafes]] },
       { t: 'Laisser pendre le fil bien droit. Attacher la médaille du bon numéro à 1,60 m du sol. Couper le reste.', v: [['Plan', FIG.planNums]] },
-      { t: 'Recommencer pour les 8 gommettes.' }
+      { t: 'Recommencer pour les 8 tables.' }
+    ] },
+
+  { id: 'D05', ch: 'D', t: 'Accrocher les panneaux muraux', when: 'Vendredi', dur: '2 h', ppl: '2',
+    mat: [{ t: '8 panneaux', s: '1,00 × 1,40 m', i: 'panneau' }, { t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }, { t: 'Grand escabeau', i: 'escabeau' }],
+    steps: [
+      { t: 'Les 8 panneaux vont sur le long mur côté maison : 4 de chaque côté de la porte.', v: [['Élévation du mur', FIG.d5Elev], ['Détail A · autour de la porte', FIG.d5Porte]] },
+      { t: 'Placer chaque panneau avec les cotes : le bas à 1,20 m du sol, 1,00 m entre deux panneaux.', v: [['Détail', FIG.d5Detail]] }
+    ],
+    note: 'Fixation et ordre des panneaux : à confirmer avec Guillaume.' },
+
+  { id: 'D07', ch: 'D', t: 'Coller les noms des chambres', when: 'Vendredi', dur: '1 h 30', ppl: '',
+    mat: [{ t: 'Cartons des noms de chambre', i: 'carton' }],
+    steps: [
+      { t: 'Coller chaque carton sur la porte de sa chambre.' }
+    ] },
+
+  { id: 'D18', ch: 'D', t: 'Joindre les prénoms aux menus', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Les menus', s: '10 × 21 cm', i: 'carton' }, { t: 'Les cartons des prénoms', s: '6,4 × 4 cm', i: 'carton' }, { t: 'Trombones', i: 'trombone' }],
+    steps: [
+      { t: 'Poser le carton du prénom en bas à droite du menu, comme sur le dessin.', v: [['Face', FIG.d18Menu]] },
+      { t: 'Attacher les deux avec un trombone.' }
+    ] },
+
+  { id: 'D09', ch: 'D', t: 'Bougies et photophores', when: 'Vendredi', dur: '2 h', ppl: '',
+    mat: [{ t: 'Bougies blanches', s: 'en chandelles', i: 'bougie' }, { t: 'Bougeoirs', i: 'bougie' }],
+    steps: [
+      { t: 'Mettre une bougie blanche dans chaque bougeoir.' },
+      { t: 'En poser sur les tables du vin d’honneur et sur les cheminées.' },
+      { t: 'Répartir les autres un peu partout dans les salons.' }
+    ] },
+
+  { id: 'D20', ch: 'D', t: 'Décorer la rambarde de l’escalier', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Branches de sapin', i: 'sapin' }, { t: 'Boules de Noël', i: 'boules' }],
+    steps: [
+      { t: 'Attacher des branches de sapin le long de la rambarde.' },
+      { t: 'Ajouter des boules de Noël.' }
+    ] },
+
+  { id: 'D10', ch: 'D', t: 'Compositions de l’entrée', when: 'Vendredi', dur: '3 h', ppl: '',
+    mat: [{ t: 'Grands pots', i: 'pot' }, { t: 'Gravier', s: 'de la cour du château', i: 'pot' }],
+    steps: [
+      { t: 'Remplir les pots avec le gravier de la cour du château.' },
+      { t: 'Piquer les éléments dans le gravier : de grandes compositions style ikebana. Le gravier les tient debout.' }
+    ] },
+
+  { id: 'D11', ch: 'D', t: 'Installer les néons de la cérémonie', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Les néons', i: 'neon' }, { t: 'Fil de nylon', img: P.nylon }, { t: 'Ciseaux', i: 'ciseaux' }],
+    steps: [
+      { t: 'Suspendre chaque néon à une applique de l’Orangerie avec un fil de nylon. Tous à la même hauteur.', v: [['Face', FIG.d11Face]] },
+      { t: 'Caler le pied du néon contre le mur pour qu’il ne tourne pas sur lui-même.', v: [['Coupe', FIG.d11Coupe]] }
+    ] },
+
+  { id: 'D12', ch: 'D', t: 'Poser les mini guirlandes à piles', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Mini guirlandes lumineuses à piles', i: 'guirlande' }],
+    steps: [
+      { t: 'Poser les mini guirlandes sur les tables du vin d’honneur.' },
+      { t: 'Si besoin, en mettre aussi sur la mousse des centres de table.' }
+    ] },
+
+  { id: 'D13', ch: 'D', t: 'Poser le voilage champagne', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Voilage champagne', i: 'voilage' }, { t: 'Fil de nylon', img: P.nylon }],
+    steps: [
+      { t: 'Tendre un fil de nylon.' },
+      { t: 'Accrocher le voilage sur le fil. Il doit tomber facilement : à la fin de la cérémonie, on tire dessus.' }
+    ],
+    note: 'Emplacement du voilage : à confirmer avec Guillaume.' },
+
+  { id: 'S05', ch: 'S', t: 'Récupérer la sono chez Concept Son', when: 'Vendredi matin', dur: '', ppl: '',
+    mat: [{ t: 'Une voiture', i: 'voiture' }, { t: 'Un téléphone', s: 'pour filmer', i: 'telephone' }],
+    steps: [
+      { t: 'Aller chercher la sono chez Concept Son le matin.' },
+      { t: 'Écouter les explications. Les filmer si besoin.' },
+      { t: 'Ramener la sono au château.' }
+    ] },
+
+  { id: 'S01', ch: 'S', t: 'Monter la sono', when: 'Vendredi', dur: '2 h 30', ppl: '2', after: ['S05'],
+    mat: [{ t: 'La sono de Concept Son', i: 'sono' }],
+    steps: [
+      { t: 'Monter la sono en suivant les explications de Concept Son, ou la vidéo.' }
+    ] },
+
+  { id: 'A01', ch: 'A', t: 'Poser les chaussons dans les chambres', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Chaussons d’hôtel', i: 'chausson' }, { t: 'La répartition des chambres', i: 'ticket' }],
+    steps: [
+      { t: 'Les chambres sont déjà prêtes.' },
+      { t: 'Poser des chaussons d’hôtel sur chaque lit, selon la répartition des chambres.' }
+    ] },
+
+  { id: 'A02', ch: 'A', t: 'Accueil des arrivants', when: 'Vendredi', dur: '4 h 45', ppl: '',
+    mat: [{ t: 'La répartition des chambres', i: 'ticket' }],
+    steps: [
+      { t: 'Pas de clés : chacun trouve sa chambre seul.' },
+      { t: 'Si besoin, accompagner quelqu’un jusqu’à sa chambre.' }
     ] },
 
   { id: 'R01', ch: 'R', t: 'Récupérer et ranger les courses', when: '10:00', dur: '1 h 30', ppl: '2',
@@ -185,6 +312,23 @@ var F = [
       { t: 'Revenir au château. Tout décharger en cuisine.' },
       { t: 'Trier par repas. Le frais au frigo, le sec en réserve : une zone par repas.', v: [['Schéma', FIG.frigo]] },
       { t: 'Sortir en premier ce qui sert au déjeuner de vendredi midi.' }
+    ] },
+
+  { id: 'B02', ch: 'B', t: 'Remettre les tables sous les numéros suspendus', when: 'Samedi', dur: '', ppl: '',
+    mat: [],
+    steps: [
+      { t: 'Déplacer chaque table sous son numéro suspendu.', v: [['Plan', FIG.planNums]] },
+      { t: 'Centrer la table : la médaille pend au-dessus du centre.' }
+    ],
+    note: 'Sous chaque table il y a les éléments du centre de table (T06). Les déplacer avec la table.' },
+
+  { id: 'B06', ch: 'B', t: 'Assembler les centres de table', when: 'Samedi', dur: '30 min', ppl: '1', after: ['B02'],
+    mat: [{ t: 'Sous chaque table : miroir, plateau, bougeoirs', img: P.miroir }],
+    steps: [
+      { t: 'Sortir de sous la table le miroir, le plateau tournant et les 6 bougeoirs.' },
+      { t: 'Poser le plateau tournant au milieu de la couronne de mousse.' },
+      { t: 'Poser le miroir dessus : les patins le calent tout seuls.' },
+      { t: 'Enfiler les 6 bougeoirs sur les vis : jamais deux fois la même taille.', v: [['Éclaté', FIG.eclate], ['Monté', FIG.assemble]] }
     ] }
 ];
 var BY = {}; F.forEach(function (f) { BY[f.id] = f; });
@@ -206,12 +350,12 @@ function setMyName(n) { try { localStorage.setItem(KEY + '-name', n); } catch (e
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var filter = 'all';
-function meta(f) { return esc(f.when) + ' — ' + esc(f.ppl) + ' pers. — ' + esc(f.dur); }
+function meta(f) { return [esc(f.when), f.ppl ? esc(f.ppl) + ' pers.' : '', esc(f.dur)].filter(Boolean).join(' — '); }
 function nDone() { return F.filter(function (f) { return status(f.id) === 'done'; }).length; }
 
 function renderList() {
   var h = '<header class="head"><h1 class="title"><span class="u">Préparation</span><br><span class="u">Montplaisant</span></h1><span class="ring">' + nDone() + '/' + F.length + '</span></header>';
-  h += '<p class="sub">Vendredi 4 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
+  h += '<p class="sub">Vendredi 4 et samedi 5 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
   h += '<nav class="filters">';
   [['all', 'Toutes'], ['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Faites']].forEach(function (t) {
     h += '<button data-f="' + t[0] + '" aria-pressed="' + (filter === t[0]) + '">' + t[1] + '</button>';
@@ -240,18 +384,18 @@ function renderFiche(id) {
     (s === 'doing' ? ' <span class="pill doing">En cours' + (w ? ', ' + esc(w) : '') + '</span>' : s === 'done' ? ' <span class="pill done">Fait</span>' : '') +
     '</span><button class="ring" id="back" aria-label="Retour">←</button></header>';
   h += '<div class="fhead"><h1 class="ftitle"><span class="u">' + esc(f.t) + '</span></h1></div>';
-  h += '<div class="facts"><div class="fact"><small>Quand</small><b>' + esc(f.when) + '</b></div><div class="fact"><small>Équipe</small><b>' + esc(f.ppl) + ' pers.</b></div><div class="fact"><small>Durée</small><b>' + esc(f.dur) + '</b></div></div>';
+  h += '<div class="facts"><div class="fact"><small>Quand</small><b>' + esc(f.when) + '</b></div><div class="fact"><small>Équipe</small><b>' + (f.ppl ? esc(f.ppl) + ' pers.' : '—') + '</b></div><div class="fact"><small>Durée</small><b>' + (f.dur ? esc(f.dur) : '—') + '</b></div></div>';
   if (f.who) h += '<div class="sec"><span>' + esc(f.who) + '</span></div>';
   if (f.after && f.after.length) {
     h += '<div class="sec"><span>D’abord</span><span>' + f.after.length + '</span></div><div class="items">';
     f.after.forEach(function (d) { h += '<a class="dep" href="#/' + d + '"><span class="idx" style="padding:0">' + d + '</span><span class="t">' + esc(BY[d].t) + '</span><span class="st ' + status(d) + '"></span></a>'; });
     h += '</div>';
   }
-  h += '<div class="sec"><span>Matériel</span><span>' + f.mat.length + '</span></div><div class="items">';
+  if (f.mat.length) h += '<div class="sec"><span>Matériel</span><span>' + f.mat.length + '</span></div><div class="items">';
   f.mat.forEach(function (m) {
     h += '<div class="mat"><div class="thumb">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : icon(m.i)) + '</div><div class="t">' + esc(m.t) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</div></div>';
   });
-  h += '</div><div class="sec"><span>Étapes</span><span>' + f.steps.length + '</span></div><div class="items">';
+  h += (f.mat.length ? '</div>' : '') + '<div class="sec"><span>Étapes</span><span>' + f.steps.length + '</span></div><div class="items">';
   var first = true;
   f.steps.forEach(function (st, i) {
     h += '<div class="step"><div class="sh"><span class="idx">' + (i < 9 ? '0' : '') + (i + 1) + '</span><p>' + esc(st.t) + '</p></div>';
