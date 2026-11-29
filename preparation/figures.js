@@ -1,0 +1,507 @@
+/* Préparation S&G · les figures (largeur d'affichage 340 px) */
+(function (G) {
+'use strict';
+var D = G.D, C = D.C, W = D.W, WT = D.WT;
+var ln = D.ln, pl = D.pl, pa = D.pa, cr = D.cr, el = D.el, rc = D.rc, tx = D.tx, svg = D.svg, dim = D.dim, chain = D.chain, lead = D.lead, loupe = D.loupe, tag = D.tag, arrowL = D.arrowL;
+var deg = Math.PI / 180;
+
+/* ---------- plans de l'Orangerie ---------- */
+function planTables(mode) {
+  var R = new D.RoomPlan(78, 44, 0.30), s = R.draw(), x1 = R.p(D.ROOM.A, 0)[0], y1 = R.p(0, D.ROOM.B)[1];
+  D.TABLES.forEach(function (t) {
+    var p = R.p(t[0], t[1]);
+    if (mode === 'nums') {
+      s += cr(p[0], p[1], 21, { f: C.white });
+      s += tx(p[0], p[1] + 5.5, t[2], { a: 'middle', size: 15, wt: 700, c: C.acc, sans: true });
+    } else {
+      s += cr(p[0], p[1], 85 * R.s, { c: C.ink, w: WT, d: '2 3' });
+      s += cr(p[0], p[1], 4, { f: C.dim, c: 'none' });
+    }
+  });
+  if (mode !== 'nums') {
+    // repères pointillés vers les cotes
+    [250, 590, 1290, 1630].forEach(function (b) { var p = R.p(440, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
+    [140, 440].forEach(function (a) { var p = R.p(a, 1630); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
+    var B = [0, 250, 590, 1290, 1630, 1880].map(function (b) { return R.p(D.ROOM.A, b); });
+    s += chain(B, ['2,50', '3,40', '7,00', '3,40', '2,50'], -38, { textSide: 1 });
+    var A = [0, 140, 440, 590].map(function (a) { return R.p(a, D.ROOM.B); });
+    s += chain(A, ['1,40', '3,00', '1,50'], 24);
+    s += cr(84, y1 + 52, 4, { f: C.dim, c: 'none' }) + tx(94, y1 + 55, 'gommette = centre de table', { size: 8 });
+    s += tx(84, y1 + 68, 'cotes en mètres', { size: 7.5, c: C.dim });
+  }
+  return svg(340, mode === 'nums' ? y1 + 24 : y1 + 78, s, R.defs);
+}
+
+function rotAB(a, b, ac, pv, th) {
+  var c = Math.cos(th * deg), sn = Math.sin(th * deg);
+  return [ac + (a - ac) * c + (b - pv) * sn, pv - (a - ac) * sn + (b - pv) * c];
+}
+function planCeremonie(hl) {
+  var R = new D.RoomPlan(78, 44, 0.30), s = R.draw(), dimOp = function (k) { return hl && hl !== k ? 0.3 : 1; };
+  var P = function (a, b) { return R.p(a, b); };
+  // tables rangées sur les côtés
+  [[130, 160], [130, 395], [430, 160], [430, 395], [130, 1485], [130, 1720], [430, 1485], [430, 1720]].forEach(function (t) {
+    var p = P(t[0], t[1]); s += cr(p[0], p[1], 82 * R.s, { f: C.white, w: WT, op: hl ? 0.35 : 1 });
+  });
+  var on = function (k) { return hl === k; };
+  // tapis
+  var a = P(22, 760), b = P(272, 1120);
+  s += rc(a[0], a[1], b[0] - a[0], b[1] - a[1], { f: on('tapis') ? C.accT : C.tint, c: on('tapis') ? C.acc : C.ink, op: dimOp('tapis') });
+  // banquette
+  a = P(40, 860); b = P(102, 1020);
+  s += rc(a[0], a[1], b[0] - a[0], b[1] - a[1], { f: on('banquette') ? C.acc : C.white, c: on('banquette') ? C.acc : C.ink, r: 2, op: dimOp('banquette') });
+  // bancs
+  var benches = '';
+  [320, 400, 480, 560].forEach(function (ac) {
+    [[522, 694, 864, 6], [694, 864, 864, 6], [1016, 1186, 1016, -6], [1186, 1358, 1016, -6]].forEach(function (bb) {
+      var pts = [[ac - 16, bb[0]], [ac + 16, bb[0]], [ac + 16, bb[1]], [ac - 16, bb[1]]].map(function (q) { var r = rotAB(q[0], q[1], ac, bb[2], bb[3]); return P(r[0], r[1]); });
+      benches += pl(pts, { close: true, f: on('bancs') ? C.accT : C.white, c: on('bancs') ? C.acc : C.ink });
+    });
+  });
+  s += '<g opacity="' + dimOp('bancs') + '">' + benches + '</g>';
+  var x1 = R.p(D.ROOM.A, 0)[0], y1 = R.p(0, D.ROOM.B)[1];
+  if (hl === 'tapis') { var t = P(147, 940); s += tag(t[0], t[1] + 4, 'tapis', { a: 'middle', f: C.acc }); }
+  if (hl === 'banquette') { var t2 = P(71, 940); s += lead(t2[0], t2[1], x1 - 30, t2[1] - 70, 'banquette', { c: C.acc, wt: 700 }); }
+  if (hl === 'bancs') {
+    var ai = P(440, 940); s += tx(ai[0], ai[1] + 3, 'allée', { a: 'middle', size: 7.5, c: C.acc, wt: 700 });
+    s += tag(P(440, 520)[0], P(440, 520)[1] - 50, '2 × 4 rangées', { a: 'middle', f: C.acc });
+  }
+  return svg(340, y1 + 24, s, R.defs);
+}
+function rangeeBancs() {
+  // une rangée : 2 bancs bout à bout, vue de dessus
+  var s = '', x = 30, y = 60, k = 0.8;
+  s += rc(x, y, 172 * k, 30 * k * 0.9, { f: C.accT, c: C.acc }) + rc(x + 172 * k, y, 172 * k, 30 * k * 0.9, { f: C.accT, c: C.acc });
+  s += dim(x, y, x + 172 * k, y, '1,72', -14) + dim(x + 172 * k, y, x + 344 * k, y, '1,72', -14);
+  s += lead(x + 20, y + 12, x + 40, y + 52, 'banc', { c: C.ink });
+  s += tx(x + 172 * k, y + 70, 'bout à bout', { a: 'middle', size: 8, c: C.acc, wt: 700 });
+  s += arrowL(x + 340 * k + 8, y + 11, x + 340 * k + 32, y + 11, { c: C.ink }) + tx(x + 340 * k + 10, y + 32, 'allée', { size: 7.5 });
+  return svg(340, 120, s);
+}
+
+/* ---------- table et gommette, iso ---------- */
+function isoGommette() {
+  var P = D.ISO(150, 100, 0.62), s = '';
+  // sol
+  s += D.pl([P(-130, -130, 0), P(130, -130, 0), P(130, 130, 0), P(-130, 130, 0)], { close: true, f: C.paper, c: C.ink, w: WT, d: '2 3' });
+  // pied
+  var a = P(0, 0, 0), b = P(0, 0, 70);
+  s += ln(a[0], a[1], b[0], b[1], { w: W }) + D.isoCircle(P, 0, 0, 0, 22, { f: C.white });
+  // plateau
+  s += D.isoCyl(P, 0, 0, 72, 4, 85, { f: C.white });
+  // axe et gommette
+  var t = P(0, 0, 76);
+  s += ln(t[0], t[1], a[0], a[1], { c: C.dim, w: WT, d: '3 3' });
+  s += D.isoCircle(P, 0, 0, 0.1, 4, { f: C.dim, c: 'none' });
+  s += lead(t[0], t[1], 250, 30, 'centre de la table', { c: C.dim });
+  s += lead(a[0] + 2, a[1] + 1, 250, 226, 'gommette au sol', { c: C.dim, wt: 700 });
+  return svg(340, 245, s);
+}
+
+/* ---------- nappes ---------- */
+function isoNappe() {
+  var P = D.ISO(150, 92, 0.55), s = '';
+  var top = P(0, 0, 76), bot = P(0, 0, 14);
+  // jupe de la nappe
+  var rx1 = P.rx(92), ry1 = P.ry(92), rx0 = P.rx(150), ry0 = P.ry(150);
+  s += pa('M' + (top[0] - rx1) + ' ' + top[1] + ' Q ' + (bot[0] - rx1 - 6) + ' ' + (bot[1] - 30) + ' ' + (bot[0] - rx1 - 4) + ' ' + bot[1] +
+    ' A' + (rx1 + 4) + ' ' + (ry1 + 3) + ' 0 0 0 ' + (bot[0] + rx1 + 4) + ' ' + bot[1] + ' Q ' + (bot[0] + rx1 + 6) + ' ' + (bot[1] - 30) + ' ' + (top[0] + rx1) + ' ' + top[1] + 'Z', { f: C.white });
+  [-0.7, -0.35, 0, 0.35, 0.7].forEach(function (k) {
+    var x = top[0] + k * rx1; s += ln(x, top[1] + Math.sqrt(1 - k * k) * ry1, x + k * 4, bot[1] + Math.sqrt(1 - k * k) * (ry1 + 3) - 2, { w: WT });
+  });
+  s += el(top[0], top[1], rx1, ry1, { f: C.white });
+  s += lead(top[0] - 20, top[1] - 5, 250, 22, 'nappe Ø 3,05', { wt: 700 });
+  s += lead(bot[0] + rx1, bot[1] - 8, 250, 182, 'tombe autour', {});
+  return svg(340, 200, s);
+}
+function planNappes() {
+  var s = '', k = 0.36;
+  s += cr(90, 92, 152 * k, { f: C.white }) + cr(90, 92, 90 * k, { c: C.ink, w: WT, d: '2 3' }) + tx(90, 95, 'table', { a: 'middle', size: 7.5 });
+  s += dim(90 - 152 * k, 92, 90 + 152 * k, 92, 'Ø 3,05', 70);
+  s += tag(90, 180, 'les 8 tables', { a: 'middle', f: C.ink });
+  s += cr(250, 92, 114 * k, { f: C.white, op: 0.6 }) + cr(250, 92, 30 * k, { c: C.ink, w: WT, d: '2 3', op: 0.6 });
+  s += dim(250 - 114 * k, 92, 250 + 114 * k, 92, 'Ø 2,29', 70);
+  s += ln(215, 57, 285, 127, { c: C.acc, w: 2 }) + ln(285, 57, 215, 127, { c: C.acc, w: 2 });
+  s += tag(250, 180, 'mange-debout', { a: 'middle', f: C.acc });
+  return svg(340, 196, s);
+}
+
+/* ---------- courses ---------- */
+function frigo() {
+  var z = ['vendredi midi', 'vendredi soir', 'tartes du brunch', 'samedi matin + midi', 'brunch dimanche', 'dimanche soir', 'lundi matin'];
+  var s = '', x = 40, y = 18, w = 110, h = 280;
+  s += rc(x, y, w, h, { f: C.white, r: 6 }) + ln(x + w - 10, y + 20, x + w - 10, y + 60, { w: 2 });
+  z.forEach(function (n, i) {
+    var yy = y + 14 + i * 38;
+    s += rc(x + 8, yy, w - 24, 28, { f: i === 0 ? C.accT : C.paper, c: i === 0 ? C.acc : C.ink, w: WT });
+    s += rc(x + 14, yy + 9, 22, 10, { f: i === 0 ? C.acc : C.ink, c: 'none' });
+    s += lead(x + w - 18, yy + 14, 180, yy + 14, n, { c: i === 0 ? C.acc : C.ink, wt: i === 0 ? 700 : 500 });
+  });
+  s += tx(x, y + h + 18, '1 étiquette = 1 repas', { size: 8, c: C.ink, wt: 600 });
+  return svg(340, 330, s);
+}
+
+/* ---------- miroir : plateau + piles ---------- */
+function isoPiles() {
+  var P = D.ISO(110, 80, 8), s = '';
+  s += D.isoCyl(P, 0, 0, 0, 4, 6.5, { f: C.white, top: C.tint });
+  var c = P(0, 0, 4);
+  s += lead(c[0], c[1] - 6, 60, 20, 'plateau tournant', {});
+  var Q = D.ISO(250, 110, 8);
+  [-1.6, 0, 1.6].forEach(function (dx) {
+    s += D.isoCyl(Q, dx, -dx * 0.2, 0, 4.4, 0.52, { f: C.felt });
+    var t = Q(dx, -dx * 0.2, 4.4); s += D.isoCircle(Q, dx, -dx * 0.2, 4.4, 0.25, { f: C.ink, c: 'none' });
+  });
+  s += tx(250, 150, '× 3 AAA', { a: 'middle', size: 10, wt: 700, c: C.acc });
+  s += tx(250, 163, 'paquet duracell', { a: 'middle', size: 7.5 });
+  s += arrowL(222, 92, 172, 92, { c: C.acc });
+  return svg(340, 180, s);
+}
+var VIS = [[95, 20], [72, 92], [112, 150], [62, 212], [104, 268], [86, 330]];
+function planDos() {
+  var k = 6, cx = 140, cy = 118, s = '';
+  s += cr(cx, cy, 15 * k, { f: C.glass });
+  s += cr(cx, cy, 6.5 * k, { c: C.ink, w: W, d: '4 3' });
+  [45, 135, 225, 315].forEach(function (a) { var r = 7.75 * k; s += cr(cx + r * Math.cos(a * deg), cy + r * Math.sin(a * deg), 1.25 * k, { f: C.felt }); });
+  // cotes
+  s += ln(cx - 90, cy, cx - 90, cy + 108, { c: C.dim, w: WT }) + ln(cx + 90, cy, cx + 90, cy + 108, { c: C.dim, w: WT });
+  s += dim(cx - 90, cy + 104, cx + 90, cy + 104, 'Ø 30', 0, { noExt: true });
+  s += dim(cx - 39, cy, cx + 39, cy, 'Ø 13', 0, { noExt: true });
+  s += loupe(cx + 7.75 * k * 0.707, cy + 7.75 * k * 0.707, 15, 'A');
+  s += lead(cx + 39 * Math.cos(-100 * deg), cy + 39 * Math.sin(-100 * deg), 270, 22, 'contour crayon', {});
+  s += lead(cx + 7.75 * k * 0.707 + 5, cy - 7.75 * k * 0.707, 270, 48, 'patin × 4', { wt: 700 });
+  s += lead(cx + 90 * Math.cos(-15 * deg), cy + 90 * Math.sin(-15 * deg), 270, 76, 'dos du miroir', {});
+  s += tx(cx, cy + 128, 'face brillante contre la table', { a: 'middle', size: 8, c: C.acc, wt: 700 });
+  return svg(340, 255, s);
+}
+function detailPatin() {
+  var s = '', k = 26, cx = 60, cy = 210;
+  // bord du plateau (arc)
+  s += pa('M' + (cx + 6.5 * k * Math.cos(-70 * deg)) + ' ' + (cy + 6.5 * k * Math.sin(-70 * deg)) + ' A' + 6.5 * k + ' ' + 6.5 * k + ' 0 0 1 ' + (cx + 6.5 * k * Math.cos(-5 * deg)) + ' ' + (cy + 6.5 * k * Math.sin(-5 * deg)), { c: C.ink, w: W, d: '5 4' });
+  var px = cx + 7.75 * k * Math.cos(-38 * deg), py = cy + 7.75 * k * Math.sin(-38 * deg);
+  s += cr(px, py, 1.25 * k, { f: C.felt });
+  s += lead(px + 22, py - 18, 300, 30, 'patin feutre Ø 2,5', { wt: 700 });
+  var tpx = cx + 6.5 * k * Math.cos(-38 * deg), tpy = cy + 6.5 * k * Math.sin(-38 * deg);
+  s += lead(tpx, tpy, 300, 150, 'touche le contour', { c: C.acc, wt: 700 });
+  s += lead(cx + 6.5 * k * Math.cos(-12 * deg), cy + 6.5 * k * Math.sin(-12 * deg), 300, 190, 'contour du plateau', {});
+  s += tx(20, 22, 'détail A · échelle ×4', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 215, s);
+}
+function planDessus() {
+  var k = 6, cx = 140, cy = 112, s = '', H = D.hatch(C.acc);
+  s += cr(cx, cy, 15 * k, { f: C.glass });
+  s += cr(cx, cy, 6.5 * k, { f: H.url, c: C.acc, w: WT, d: '3 3' });
+  VIS.forEach(function (v) {
+    var r = v[0] * 0.12 * k, x = cx + r * Math.cos(v[1] * deg), y = cy + r * Math.sin(v[1] * deg);
+    s += cr(x, y, 4.5, { f: C.metal }) + ln(x - 2.6, y, x + 2.6, y, { w: WT }) + ln(x, y - 2.6, x, y + 2.6, { w: WT });
+  });
+  var v0 = VIS[0], r0 = v0[0] * 0.12 * k;
+  s += lead(cx + r0 * Math.cos(v0[1] * deg) + 4, cy + r0 * Math.sin(v0[1] * deg), 270, 60, 'vis × 6', { wt: 700 });
+  s += lead(cx - 10, cy - 20, 270, 30, 'pas de vis au centre', { c: C.acc, wt: 700 });
+  s += ln(cx - 104, cy, cx + 104, cy, { c: C.acc, w: WT, d: '8 3 1 3' });
+  s += tx(cx - 104, cy - 4, 'a', { size: 8, c: C.acc, wt: 700 }) + tx(cx + 100, cy - 4, 'a', { size: 8, c: C.acc, wt: 700 });
+  s += tx(cx, cy + 112, 'espacées, un peu au hasard', { a: 'middle', size: 8, c: C.ink, wt: 600 });
+  return svg(340, 236, s, H.def);
+}
+function coupeMiroir() {
+  var s = '', k = 9, x0 = 35, yM = 120, H = D.hatch(C.ink);
+  // miroir en coupe
+  s += rc(x0, yM, 30 * k, 3.6, { f: H.url });
+  // patins
+  [7.75 - 1.25, -7.75 - 1.25].forEach(function (a) { s += rc(x0 + (15 + a) * k, yM + 3.6, 2.5 * k, 3.6, { f: C.felt }); });
+  // plateau en dessous
+  s += rc(x0 + (15 - 6.5) * k, yM + 7.2, 13 * k, 36, { c: C.ink, w: W, d: '4 3' });
+  s += ln(x0 - 10, yM + 43.2, x0 + 30 * k + 10, yM + 43.2, { w: W });
+  // vis
+  [-10, 7].forEach(function (a) {
+    var x = x0 + (15 + a) * k;
+    s += pa('M' + (x - 9) + ' ' + yM + ' Q ' + x + ' ' + (yM - 7) + ' ' + (x + 9) + ' ' + yM + 'Z', { f: '#F3E9A8', w: WT });
+    s += rc(x - 4, yM - 2.5, 8, 2.5, { f: C.metal });
+    s += rc(x - 1.8, yM - 54, 3.6, 51.5, { f: C.metal });
+    s += pl([[x - 1.8, yM - 54], [x, yM - 60], [x + 1.8, yM - 54]], { f: C.metal });
+  });
+  s += dim(x0 + 25 * k + 4, yM - 2.5, x0 + 25 * k + 4, yM - 60, '6 cm', -18);
+  s += loupe(x0 + 5 * k, yM - 2, 13, 'B');
+  s += lead(x0 + 2 * k, yM + 1.5, 20, 180, 'miroir (coupe)', {});
+  s += lead(x0 + 15 * k, yM + 30, 210, 180, 'plateau (dessous)', {});
+  s += tx(x0, 22, 'coupe a-a', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 196, s, H.def);
+}
+function detailVis() {
+  var s = '', x = 150, y = 150, H = D.hatch(C.ink);
+  s += rc(20, y, 300, 14, { f: H.url });
+  s += pa('M' + (x - 60) + ' ' + y + ' Q ' + x + ' ' + (y - 38) + ' ' + (x + 60) + ' ' + y + 'Z', { f: '#F3E9A8' });
+  s += rc(x - 30, y - 16, 60, 16, { f: C.metal, r: 3 });
+  s += rc(x - 12, y - 130, 24, 114, { f: C.metal });
+  for (var i = 0; i < 7; i++) s += ln(x - 12, y - 120 + i * 15, x + 12, y - 112 + i * 15, { w: WT });
+  s += lead(x + 45, y - 8, 250, 70, 'super glue', { wt: 700 });
+  s += lead(x + 20, y - 10, 250, 100, 'tête de vis', {});
+  s += lead(x - 100, y + 7, 40, 118, 'miroir', {});
+  s += lead(x, y - 125, 250, 30, 'pointe en haut', { c: C.acc, wt: 700 });
+  s += tx(20, 22, 'détail b · échelle ×5', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 180, s, H.def);
+}
+
+/* ---------- bougeoirs ---------- */
+function bougeoirElev(x, base, h, o) {
+  o = o || {};
+  var s = '', top = base - h;
+  if (o.pied) s += pl([[x - 20, base], [x + 20, base], [x + 6, base - 18], [x - 6, base - 18]], { close: true, f: o.piedOff ? 'none' : C.metal, d: o.piedOff ? '3 3' : null, c: o.piedOff ? C.acc : C.ink });
+  s += rc(x - 3, top + 10, 6, h - (o.pied ? 28 : 10), { f: C.metal });
+  s += pl([[x - 13, top], [x + 13, top], [x + 7, top + 10], [x - 7, top + 10]], { close: true, f: C.metal });
+  if (o.bougie) {
+    s += rc(x - 5, top - o.bougie, 10, o.bougie, { f: C.wine, c: C.ink });
+    s += ln(x, top - o.bougie, x, top - o.bougie - 5, { w: W });
+  }
+  return s;
+}
+function elevBougeoir() {
+  var s = '', base = 222;
+  s += ln(10, base, 330, base, { w: WT });
+  s += bougeoirElev(60, base, 150, { pied: true });
+  s += tx(60, base + 16, '1 · tel quel', { a: 'middle', size: 7.5, wt: 600 });
+  s += bougeoirElev(170, base - 10, 140, { pied: false });
+  s += pl([[150, base], [190, base], [176, base - 18], [164, base - 18]], { close: true, c: C.acc, d: '3 3' });
+  s += arrowL(170, base - 22, 170, base - 4, { c: C.acc });
+  s += tx(170, base + 16, '2 · sans pied', { a: 'middle', size: 7.5, wt: 700, c: C.acc });
+  s += bougeoirElev(280, base, 132, { bougie: 70 });
+  s += tx(280, base + 16, '3 · + bougie', { a: 'middle', size: 7.5, wt: 600 });
+  s += loupe(280, base - 132, 14, 'C');
+  s += lead(285, base - 175, 315, base - 195, 'bordeaux', { c: C.wine, wt: 700 });
+  return svg(340, 246, s);
+}
+function detailCoupelle() {
+  var s = '', x = 170, y = 120;
+  s += pl([[x - 60, y], [x + 60, y], [x + 32, y + 44], [x - 32, y + 44]], { close: true, f: C.metal });
+  s += rc(x - 13, y + 44, 26, 50, { f: C.metal });
+  s += rc(x - 26, y - 100, 52, 108, { f: C.wine });
+  s += pl([[x - 26, y + 8], [x - 26, y + 30], [x + 26, y + 30], [x + 26, y + 8]], { c: C.acc, d: '4 3' });
+  s += ln(x - 70, y + 20, x - 34, y + 20, { c: C.acc, w: W, d: '6 3' });
+  s += tx(x - 72, y + 23, '✂', { a: 'end', size: 14, c: C.acc, upper: false });
+  s += lead(x + 26, y + 20, 255, y + 30, 'trop large ?', { c: C.acc, wt: 700 });
+  s += tx(255 + 11, y + 44, 'retailler le bas', { size: 8, c: C.acc });
+  s += lead(x + 26, y - 50, 255, y - 70, 'bougie', {});
+  s += lead(x + 45, y + 22, 255, y + 75, 'coupelle', {});
+  s += tx(20, 22, 'détail c', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 230, s);
+}
+function groupe() {
+  var s = '', base = 230, hs = [175, 150, 125, 105, 88, 72], lab = ['a1', 'a2', 'a3', 'b1', 'b2', 'b3'];
+  s += ln(10, base, 330, base, { w: WT });
+  hs.forEach(function (h, i) { var x = 40 + i * 52; s += bougeoirElev(x, base, h, { bougie: 50 }); s += tx(x, base + 14, lab[i], { a: 'middle', size: 8, wt: 700, c: i < 3 ? C.dim : C.acc }); });
+  s += ln(22, base + 22, 162, base + 22, { c: C.dim, w: WT }) + tx(92, base + 34, 'lot a · 3 tailles', { a: 'middle', size: 7.5, c: C.dim, wt: 600 });
+  s += ln(178, base + 22, 318, base + 22, { c: C.acc, w: WT }) + tx(248, base + 34, 'lot b · 3 tailles', { a: 'middle', size: 7.5, c: C.acc, wt: 600 });
+  s += tx(170, 16, '1 groupe = 6 tailles différentes', { a: 'middle', size: 8.5, wt: 700 });
+  return svg(340, 276, s);
+}
+
+/* ---------- mousse ---------- */
+function stipple(cx, cy, r1, r2, n, k) {
+  var s = '', seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (var i = 0; i < n; i++) {
+    var a = rnd() * 2 * Math.PI, rr = Math.sqrt(r1 * r1 + rnd() * (r2 * r2 - r1 * r1));
+    s += cr(cx + rr * Math.cos(a), cy + rr * Math.sin(a) * (k || 1), 1.6, { f: C.greenD, c: 'none' });
+  }
+  return s;
+}
+function planMousse() {
+  var k = 3.7, cx = 170, cy = 138, s = '';
+  s += cr(cx, cy, 33 * k, { f: C.green, c: C.ink }) + stipple(cx, cy, 7 * k, 32 * k, 220) + cr(cx, cy, 6.6 * k, { f: C.paper, c: C.ink });
+  s += cr(cx, cy, 6.5 * k, { f: C.white });
+  s += cr(cx, cy, 15 * k, { c: C.ink, w: W, d: '4 3' });
+  s += chain([[cx - 33 * k, cy], [cx - 15 * k, cy], [cx + 15 * k, cy], [cx + 33 * k, cy]], ['15–20', 'miroir 30', '15–20'], 138);
+  s += lead(cx, cy, 250, 52, 'plateau', {});
+  s += lead(cx + 15 * k * 0.5, cy - 15 * k * 0.866, 250, 22, 'bord du miroir', {});
+  s += lead(cx - 26 * k, cy - 14 * k, 25, 22, 'mousse', { c: C.greenD, wt: 700 });
+  return svg(340, 300, s);
+}
+function coupeMousse() {
+  var s = '', k = 4.6, cx = 170, y = 120, H = D.hatch(C.ink);
+  s += rc(5, y, 330, 8, { f: H.url });
+  // mousse
+  var d = 'M' + (cx - 33 * k) + ' ' + y;
+  for (var i = 0; i <= 12; i++) { var x = cx - 33 * k + i * (26.5 * k / 12); d += ' Q ' + (x + 3) + ' ' + (y - 16 - (i % 2) * 4) + ' ' + (x + 26.5 * k / 12) + ' ' + y; }
+  s += pa(d + 'Z', { f: C.green });
+  d = 'M' + (cx + 6.5 * k) + ' ' + y;
+  for (i = 0; i <= 12; i++) { x = cx + 6.5 * k + i * (26.5 * k / 12); d += ' Q ' + (x + 3) + ' ' + (y - 16 - (i % 2) * 4) + ' ' + (x + 26.5 * k / 12) + ' ' + y; }
+  s += pa(d + 'Z', { f: C.green });
+  // plateau + miroir
+  s += rc(cx - 6.5 * k, y - 18.4, 13 * k, 18.4, { f: C.white });
+  s += rc(cx - 15 * k, y - 21.6, 30 * k, 3.2, { f: C.glass });
+  s += dim(cx + 15 * k, y - 22, cx + 33 * k, y - 22, '15–20', -26);
+  s += lead(cx - 22 * k, y - 10, 30, 40, 'mousse', { c: C.greenD, wt: 700 });
+  s += lead(cx - 11 * k, y - 20, 90, 40, 'miroir', {});
+  s += lead(cx, y - 8, 200, 168, 'plateau', {});
+  s += lead(cx - 10 * k, y - 4, 40, 168, 'sous le miroir', { c: C.acc, wt: 700 });
+  s += tx(10, 22, 'coupe', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 186, s, H.def);
+}
+
+/* ---------- centre de table : éclaté iso ---------- */
+function eclate(assembled) {
+  var P = D.ISO(128, 322, 1.75), s = '', g = assembled ? [0, 0, 0, 0] : [0, 26, 52, 80];
+  var zt = 0, zm = 3 + g[1], zp = 3 + g[2], zmi = 7 + g[2] + (assembled ? 0 : 18), zb = zmi + 0.4 + (assembled ? 0 : 28);
+  var axis = function (x, y, za, zb2) { var a = P(x, y, za), b = P(x, y, zb2); return ln(a[0], a[1], b[0], b[1], { c: C.dim, w: WT, d: '2 3' }); };
+  // table
+  s += D.isoCyl(P, 0, 0, -3, 3, 40, { f: C.white });
+  // mousse
+  s += D.isoRing(P, 0, 0, zm, 7, 33, { f: C.green, c: C.ink });
+  // plateau
+  s += D.isoCyl(P, 0, 0, zp, 4, 6.5, { f: '#3A3A3A', top: '#555', c: C.ink });
+  if (!assembled) s += axis(0, 0, 0, zb + 40);
+  // miroir + vis
+  s += D.isoCyl(P, 0, 0, zmi, 0.6, 15, { f: C.glass });
+  var vis = VIS.map(function (v) { var r = v[0] * 0.12; return [r * Math.cos(v[1] * deg), r * Math.sin(v[1] * deg)]; });
+  vis.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]); });
+  vis.forEach(function (v) { var a = P(v[0], v[1], zmi + 0.6), b = P(v[0], v[1], zmi + 6.6); s += ln(a[0], a[1], b[0], b[1], { w: W }); });
+  // bougeoirs + bougies
+  var hs = [22, 18, 26, 14, 20, 16];
+  vis.forEach(function (v, i) {
+    if (!assembled) s += axis(v[0], v[1], zmi + 6.6, zb);
+    var h = hs[i], a = P(v[0], v[1], zb), b = P(v[0], v[1], zb + h);
+    s += rc(a[0] - 1.3, b[1], 2.6, a[1] - b[1], { f: C.metal, w: WT });
+    s += D.isoCircle(P, v[0], v[1], zb + h, 1.9, { f: C.metal, w: WT });
+    s += D.isoCyl(P, v[0], v[1], zb + h, 24.5, 1.1, { f: C.wine, w: WT });
+  });
+  var lx = 262;
+  if (!assembled) {
+    var b0 = P(0, 15, zb + 30); s += lead(b0[0] + 8, b0[1], lx, 30, 'bougeoirs + bougies', { wt: 700 });
+    var m0 = P(15, 0, zmi + 0.3); s += lead(m0[0], m0[1], lx, m0[1] - 18, 'miroir + vis', { wt: 700 });
+    var p0 = P(6.5, 0, zp + 2); s += lead(p0[0], p0[1], lx, p0[1] - 4, 'plateau', { wt: 700 });
+    var r0 = P(30, 0, zm); s += lead(r0[0], r0[1], lx, r0[1] + 6, 'mousse', { wt: 700, c: C.greenD });
+    var t0 = P(40, 0, -1.5); s += lead(t0[0], t0[1], lx, t0[1] + 14, 'table', {});
+  } else {
+    var c0 = P(0, 15, zb + 30); s += lead(c0[0] + 8, c0[1], lx, 120, 'résultat', { wt: 700 });
+  }
+  return svg(340, 380, s);
+}
+
+/* ---------- couronne ---------- */
+function isoCouronne() {
+  var P = D.ISO(170, 96, 0.36), s = '', R0 = 200, H0 = 30, n = 48;
+  var pt = function (a, z) { return P(R0 * Math.cos(a), R0 * Math.sin(a), z); };
+  // arrière (pointillé), avant (plein)
+  for (var i = 0; i < n; i++) {
+    var a = i / n * 2 * Math.PI, front = Math.cos(a - Math.PI / 4) > 0, p1 = pt(a, 0), p2 = pt(a, H0);
+    s += ln(p1[0], p1[1], p2[0], p2[1], { w: WT, op: front ? 1 : 0.3 });
+  }
+  [0, 15, 30].forEach(function (z) { s += D.isoCircle(P, 0, 0, z, R0, { w: z === 15 ? WT : W }); });
+  [0.2, 1.75, 3.3, 4.85].forEach(function (a, i) { var p = pt(a, 15); s += cr(p[0], p[1], 3, { f: C.acc, c: 'none' }); });
+  var j = pt(0.2, 15); s += loupe(j[0], j[1], 11, 'D');
+  var h1 = pt(Math.PI * 0.75, 0), h2 = pt(Math.PI * 0.75, H0);
+  s += dim(h1[0], h1[1], h2[0], h2[1], '30 cm', -22);
+  s += lead(pt(2.6, 30)[0], pt(2.6, 30)[1], 30, 22, 'grille', {});
+  s += cr(30, 186, 3, { f: C.acc, c: 'none' }) + tx(40, 189, 'jonction = serflex blanc', { size: 8 });
+  return svg(340, 200, s);
+}
+function planCouronne() {
+  var s = '', cx = 170, cy = 128, r = 105;
+  s += cr(cx, cy, r, { w: 2.2 }) + cr(cx, cy, r - 3, { w: WT });
+  for (var i = 0; i < 4; i++) { var a = (20 + i * 90) * deg; s += cr(cx + r * Math.cos(a), cy + r * Math.sin(a), 3.4, { f: C.acc, c: 'none' }); }
+  s += dim(cx - r, cy, cx + r, cy, 'Ø 4,00 m', 0, { noExt: true });
+  s += ln(cx, cy - 4, cx, cy + 4, { c: C.dim, w: WT });
+  s += lead(cx + r * Math.cos(20 * deg), cy + r * Math.sin(20 * deg), 300, 210, 'jonction', { c: C.acc, wt: 700 });
+  s += tx(cx, 252, 'au sol', { a: 'middle', size: 8, wt: 600 });
+  return svg(340, 262, s);
+}
+function elevBande() {
+  var s = '', x0 = 20, y0 = 40, w = 270, h = 90, m = 15;
+  s += rc(x0, y0, w, h, { f: C.white });
+  for (var x = x0; x <= x0 + w; x += m) s += ln(x, y0, x, y0 + h, { w: WT });
+  for (var y = y0; y <= y0 + h; y += m) s += ln(x0, y, x0 + w, y, { w: WT });
+  var jx = x0 + 135;
+  s += ln(jx, y0 - 8, jx, y0 + h + 8, { c: C.acc, w: W, d: '5 3' });
+  [y0 + 15, y0 + 45, y0 + 75].forEach(function (yy) { s += rc(jx - 5, yy - 3, 10, 6, { f: C.white, c: C.acc, r: 2 }); });
+  s += dim(x0 + w, y0, x0 + w, y0 + h, '30 cm', -18);
+  s += lead(jx + 5, y0 + 75, 230, y0 + h + 30, '3 serflex par jonction', { c: C.acc, wt: 700 });
+  s += lead(x0 + 30, y0 + 30, 40, y0 + h + 30, 'plaque de grille', {});
+  return svg(340, 170, s);
+}
+function detailSerflex() {
+  var s = '', y = 110;
+  [60, 110, 160].forEach(function (yy) { s += ln(20, yy, 160, yy, { w: 2.4 }); s += ln(140, yy + 4, 320, yy + 4, { w: 2.4 }); });
+  s += ln(40, 40, 40, 180, { w: 2.4 }) + ln(300, 44, 300, 184, { w: 2.4 });
+  s += el(150, y + 2, 16, 10, { c: C.acc, w: 2.4 }) + ln(166, y + 2, 196, y - 22, { c: C.acc, w: 2.4 });
+  s += cr(196, y - 22, 2, { f: C.acc, c: 'none' });
+  s += lead(166, y + 2, 250, 60, 'serflex serré', { c: C.acc, wt: 700 });
+  s += lead(196, y - 22, 250, 30, 'couper le bout', { c: C.acc });
+  s += lead(100, 160, 60, 200, 'plaque 1', {}) + lead(220, 164, 250, 200, 'plaque 2', {});
+  s += tx(20, 22, 'détail d', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 215, s);
+}
+function branche(x, y, dir, o) {
+  // branche de sapin en ligne : tige + aiguilles
+  o = o || {};
+  var s = '', L = 70, ex = x + dir * L, ey = y + 22;
+  s += ln(x, y, ex, ey, { w: W, c: o.c, op: o.op });
+  for (var i = 1; i < 8; i++) {
+    var t = i / 8, px = x + (ex - x) * t, py = y + (ey - y) * t;
+    s += ln(px, py, px + dir * 7, py - 9, { w: WT, c: o.c, op: o.op }) + ln(px, py, px + dir * 7, py + 9, { w: WT, c: o.c, op: o.op });
+  }
+  return s;
+}
+function coucheCouronne(n) {
+  var s = '', cx = 170, y0 = 30, H = D.hatch(C.ink), old = function (k) { return k < n ? 0.35 : 1; };
+  s += rc(cx - 2.5, y0, 5, 160, { f: H.url });
+  for (var k = 0; k < 5; k++) { var y = y0 + 8 + k * 30; s += branche(cx, y, -1, { op: old(0), c: n === 0 ? C.ink : C.ink }) + branche(cx, y, 1, { op: old(0) }); }
+  if (n >= 1) [[-52, 52], [48, 82], [-40, 120], [56, 140], [-10, 30], [20, 170]].forEach(function (p) {
+    s += el(cx + p[0], y0 + p[1], 14, 7, { f: C.green, op: old(1) }) + ln(cx + p[0] - 12, y0 + p[1], cx + p[0] + 12, y0 + p[1], { w: WT, op: old(1) });
+  });
+  if (n >= 2) [[-62, 70], [60, 110], [-30, 150], [36, 44], [70, 160]].forEach(function (p) {
+    s += cr(cx + p[0], y0 + p[1], 8, { f: C.white, op: old(2) }) + pa('M' + (cx + p[0] - 4) + ' ' + (y0 + p[1] - 3) + ' a5 5 0 0 1 4 -3', { w: WT, op: old(2) }) + ln(cx + p[0], y0 + p[1] - 8, cx + p[0], y0 + p[1] - 13, { w: WT, op: old(2) });
+  });
+  if (n >= 3) s += pa('M' + (cx - 90) + ' ' + (y0 + 40) + ' Q ' + cx + ' ' + (y0 + 100) + ' ' + (cx + 90) + ' ' + (y0 + 60) + ' M' + (cx - 90) + ' ' + (y0 + 130) + ' Q ' + cx + ' ' + (y0 + 90) + ' ' + (cx + 90) + ' ' + (y0 + 150), { w: W, d: '1 4', op: old(3), c: C.ink });
+  if (n >= 4) for (var j = 0; j < 10; j++) { var lx = cx - 80 + (j % 5) * 40, ly = y0 + 30 + Math.floor(j / 5) * 90; s += cr(lx, ly, 3.2, { f: '#FFD66B' }) + ln(lx - 6, ly, lx - 9, ly, { w: WT }) + ln(lx + 6, ly, lx + 9, ly, { w: WT }); }
+  var labels = ['sapin des 2 côtés', 'lierre · houx · gui', 'boules · fleurs', 'guirlandes brillantes', 'guirlande lumineuse'];
+  s += tag(10, 214, (n + 1) + ' · ' + labels[n], { f: C.acc });
+  s += lead(cx + 2.5, y0 + 4, 290, y0 - 12, 'grille', {});
+  return svg(340, 226, s, H.def);
+}
+
+/* ---------- numéros de table : élévation ---------- */
+function elevPlafond() {
+  var s = '', x = 150, fl = 330, ce = 34, H = D.hatch(C.ink);
+  s += rc(20, fl, 300, 8, { f: H.url }) + rc(20, ce - 8, 300, 8, { f: H.url });
+  s += tx(318, fl + 22, 'sol', { a: 'end', size: 7.5, wt: 600 }) + tx(318, ce - 14, 'plafond', { a: 'end', size: 7.5, wt: 600 });
+  // gommette + laser
+  s += rc(x - 10, fl - 1.5, 20, 3, { f: C.dim, c: 'none' });
+  s += rc(x - 9, fl - 20, 18, 17, { f: C.white, r: 2 }) + cr(x, fl - 20, 2, { f: C.acc, c: 'none' });
+  s += ln(x, fl - 22, x, ce + 2, { c: C.acc, w: W, d: '5 4' });
+  // agrafes + fil
+  s += loupe(x + 4, ce + 2, 12, 'E');
+  s += ln(x + 4, ce + 2, x + 4, fl - 110, { c: C.ink, w: WT });
+  s += cr(x + 4, fl - 100, 9, { f: C.white }) + tx(x + 4, fl - 97, '5', { a: 'middle', size: 9, wt: 700, c: C.acc });
+  s += dim(x + 4, fl - 100, x + 4, fl, '1,60 m', -70);
+  s += lead(x - 6, fl - 60, 40, fl - 40, 'laser', { c: C.acc, wt: 700 });
+  s += lead(x + 4, 170, 40, 150, 'fil de nylon', {});
+  s += lead(x + 13, fl - 100, 40, fl - 110, 'médaille', { wt: 700 });
+  s += lead(x - 10, fl, 40, fl - 14, 'gommette', { c: C.dim });
+  return svg(340, 352, s, H.def);
+}
+function detailAgrafes() {
+  var s = '', H = D.hatch(C.ink), y = 60, x = 170;
+  s += rc(20, y - 16, 300, 16, { f: H.url });
+  s += ln(x, y, x, 200, { w: W });
+  s += pl([[x - 40, y + 2], [x - 40, y + 14], [x - 8, y + 14], [x - 8, y + 2]], { w: 2 });
+  s += pl([[x + 8, y + 2], [x + 8, y + 14], [x + 40, y + 14], [x + 40, y + 2]], { w: 2 });
+  s += pa('M' + x + ' ' + (y + 6) + ' q -12 6 0 12', { w: W });
+  s += lead(x + 40, y + 10, 270, y + 40, '2 agrafes', { wt: 700 });
+  s += lead(x, y + 90, 270, y + 100, 'fil de nylon', {});
+  s += cr(x, 214, 13, { f: C.white }) + tx(x, 218, '5', { a: 'middle', size: 11, wt: 700, c: C.acc });
+  s += cr(x, 197, 3, { w: WT });
+  s += lead(x + 13, 214, 270, 214, 'nœud + médaille', { wt: 700 });
+  s += tx(20, 24, 'détail e', { size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 236, s, H.def);
+}
+
+G.FIG = {
+  planTables: function () { return planTables('cotes'); }, planNums: function () { return planTables('nums'); }, isoGommette: isoGommette,
+  isoNappe: isoNappe, planNappes: planNappes, frigo: frigo,
+  isoPiles: isoPiles, planDos: planDos, detailPatin: detailPatin, planDessus: planDessus, coupeMiroir: coupeMiroir, detailVis: detailVis,
+  elevBougeoir: elevBougeoir, detailCoupelle: detailCoupelle, groupe: groupe,
+  planMousse: planMousse, coupeMousse: coupeMousse,
+  eclate: function () { return eclate(false); }, assemble: function () { return eclate(true); },
+  isoCouronne: isoCouronne, planCouronne: planCouronne, elevBande: elevBande, detailSerflex: detailSerflex, couche: coucheCouronne,
+  ceremonie: planCeremonie, rangeeBancs: rangeeBancs, elevPlafond: elevPlafond, detailAgrafes: detailAgrafes
+};
+})(window);
