@@ -184,7 +184,6 @@ function detailPatin() {
   var tpx = cx + 6.5 * k * Math.cos(-38 * deg), tpy = cy + 6.5 * k * Math.sin(-38 * deg);
   s += lead(tpx, tpy, 300, 150, 'touche le contour', { c: C.acc, wt: 700 });
   s += lead(cx + 6.5 * k * Math.cos(-12 * deg), cy + 6.5 * k * Math.sin(-12 * deg), 300, 190, 'contour du plateau', {});
-  s += tx(20, 22, 'détail A · échelle ×4', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 215, s);
 }
 function planDessus() {
@@ -224,7 +223,6 @@ function coupeMiroir() {
   s += loupe(x0 + 5 * k, yM - 2, 13, 'B');
   s += lead(x0 + 2 * k, yM + 1.5, 20, 180, 'miroir (coupe)', {});
   s += lead(x0 + 15 * k, yM + 30, 210, 180, 'plateau (dessous)', {});
-  s += tx(x0, 22, 'coupe a-a', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 196, s, H.def);
 }
 function detailVis() {
@@ -238,7 +236,6 @@ function detailVis() {
   s += lead(x + 20, y - 10, 250, 100, 'tête de vis', {});
   s += lead(x - 100, y + 7, 40, 118, 'miroir', {});
   s += lead(x, y - 125, 250, 30, 'pointe en haut', { c: C.acc, wt: 700 });
-  s += tx(20, 22, 'détail b · échelle ×5', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 180, s, H.def);
 }
 
@@ -282,7 +279,6 @@ function detailCoupelle() {
   s += tx(255 + 11, y + 44, 'retailler le bas', { size: 8, c: C.acc });
   s += lead(x + 26, y - 50, 255, y - 70, 'bougie', {});
   s += lead(x + 45, y + 22, 255, y + 75, 'coupelle', {});
-  s += tx(20, 22, 'détail c', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 230, s);
 }
 function groupe() {
@@ -333,13 +329,12 @@ function coupeMousse() {
   s += lead(cx - 11 * k, y - 20, 90, 40, 'miroir', {});
   s += lead(cx, y - 8, 200, 168, 'plateau', {});
   s += lead(cx - 10 * k, y - 4, 40, 168, 'sous le miroir', { c: C.acc, wt: 700 });
-  s += tx(10, 22, 'coupe', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 186, s, H.def);
 }
 
 /* ---------- centre de table : éclaté iso ---------- */
 function eclate(assembled) {
-  var P = D.ISO(128, 322, 1.75), s = '', g = assembled ? [0, 0, 0, 0] : [0, 26, 52, 80];
+  var P = D.ISO(150, assembled ? 168 : 322, 1.75), s = '', g = assembled ? [0, 0, 0, 0] : [0, 26, 52, 80];
   var zt = 0, zm = 3 + g[1], zp = 3 + g[2], zmi = 7 + g[2] + (assembled ? 0 : 18), zb = zmi + 0.4 + (assembled ? 0 : 28);
   var axis = function (x, y, za, zb2) { var a = P(x, y, za), b = P(x, y, zb2); return ln(a[0], a[1], b[0], b[1], { c: C.dim, w: WT, d: '2 3' }); };
   // table
@@ -371,9 +366,9 @@ function eclate(assembled) {
     var r0 = P(30, 0, zm); s += lead(r0[0], r0[1], lx, r0[1] + 6, 'mousse', { wt: 700, c: C.greenD });
     var t0 = P(40, 0, -1.5); s += lead(t0[0], t0[1], lx, t0[1] + 14, 'table', {});
   } else {
-    var c0 = P(0, 15, zb + 30); s += lead(c0[0] + 8, c0[1], lx, 120, 'résultat', { wt: 700 });
+    var c0 = P(0, 15, zb + 30); s += lead(c0[0] + 8, c0[1], lx, 40, 'Résultat', { wt: 700 });
   }
-  return svg(340, 380, s);
+  return svg(340, assembled ? 230 : 380, s);
 }
 
 /* ---------- couronne ---------- */
@@ -426,7 +421,6 @@ function detailSerflex() {
   s += lead(166, y + 2, 250, 60, 'serflex serré', { c: C.acc, wt: 700 });
   s += lead(196, y - 22, 250, 30, 'couper le bout', { c: C.acc });
   s += lead(100, 160, 60, 200, 'plaque 1', {}) + lead(220, 164, 250, 200, 'plaque 2', {});
-  s += tx(20, 22, 'détail d', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 215, s);
 }
 function branche(x, y, dir, o) {
@@ -453,9 +447,8 @@ function coucheCouronne(n) {
   if (n >= 3) s += pa('M' + (cx - 90) + ' ' + (y0 + 40) + ' Q ' + cx + ' ' + (y0 + 100) + ' ' + (cx + 90) + ' ' + (y0 + 60) + ' M' + (cx - 90) + ' ' + (y0 + 130) + ' Q ' + cx + ' ' + (y0 + 90) + ' ' + (cx + 90) + ' ' + (y0 + 150), { w: W, d: '1 4', op: old(3), c: C.ink });
   if (n >= 4) for (var j = 0; j < 10; j++) { var lx = cx - 80 + (j % 5) * 40, ly = y0 + 30 + Math.floor(j / 5) * 90; s += cr(lx, ly, 3.2, { f: '#FFD66B' }) + ln(lx - 6, ly, lx - 9, ly, { w: WT }) + ln(lx + 6, ly, lx + 9, ly, { w: WT }); }
   var labels = ['sapin des 2 côtés', 'lierre · houx · gui', 'boules · fleurs', 'guirlandes brillantes', 'guirlande lumineuse'];
-  s += tag(10, 214, (n + 1) + ' · ' + labels[n], { f: C.acc });
   s += lead(cx + 2.5, y0 + 4, 290, y0 - 12, 'grille', {});
-  return svg(340, 226, s, H.def);
+  return svg(340, 206, s, H.def);
 }
 
 /* ---------- numéros de table : élévation ---------- */
@@ -490,7 +483,6 @@ function detailAgrafes() {
   s += cr(x, 214, 13, { f: C.white }) + tx(x, 218, '5', { a: 'middle', size: 11, wt: 700, c: C.acc });
   s += cr(x, 197, 3, { w: WT });
   s += lead(x + 13, 214, 270, 214, 'nœud + médaille', { wt: 700 });
-  s += tx(20, 24, 'détail e', { size: 7.5, c: C.acc, wt: 700 });
   return svg(340, 236, s, H.def);
 }
 

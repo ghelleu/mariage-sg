@@ -27,7 +27,7 @@ var IC = {
   mousse: '<path d="M6 34c2-8 8-10 12-8 2-6 10-8 14-2 6-2 10 4 10 10z"/>',
   box: '<rect x="8" y="10" width="32" height="28"/>'
 };
-function icon(k) { return '<svg viewBox="0 0 48 48" fill="none" stroke="#141414" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.box) + '</svg>'; }
+function icon(k) { return '<svg viewBox="0 0 48 48" fill="none" stroke="#13200F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.box) + '</svg>'; }
 
 /* ---------- photos des produits ---------- */
 var P = {
@@ -85,7 +85,7 @@ var F = [
       { t: 'Mettre 3 piles AAA dans chaque plateau tournant.', v: [['Iso', FIG.isoPiles]] },
       { t: 'Retourner le miroir, face brillante contre la table. Poser le plateau au centre. Tracer le contour au crayon.' },
       { t: 'Coller 4 patins autour du contour, serrés contre le plateau. Enlever le plateau.', v: [['Plan', FIG.planDos], ['Détail A', FIG.detailPatin]] },
-      { t: 'Retourner le miroir. Coller la tête de 6 vis, pointe en haut, bien espacées, pas au centre.', v: [['Plan', FIG.planDessus], ['Coupe a-a', FIG.coupeMiroir], ['Détail B', FIG.detailVis]] },
+      { t: 'Retourner le miroir. Coller la tête de 6 vis, pointe en haut, bien espacées, pas au centre.', v: [['Plan', FIG.planDessus], ['Coupe A-A', FIG.coupeMiroir], ['Détail B', FIG.detailVis]] },
       { t: 'Laisser sécher.' }
     ] },
 
@@ -199,101 +199,117 @@ function setMyName(n) { try { localStorage.setItem(KEY + '-name', n); } catch (e
 /* ---------- rendu ---------- */
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var filter = 'all', LBL = { todo: 'À faire', doing: 'En cours', done: 'Fait' };
-function pers(p) { return p + ' pers.'; }
+var filter = 'all';
+function meta(f) { return esc(f.when) + ' — ' + esc(f.ppl) + ' pers. — ' + esc(f.dur); }
+function nDone() { return F.filter(function (f) { return status(f.id) === 'done'; }).length; }
 
 function renderList() {
-  document.body.classList.remove('is-fiche');
-  var done = F.filter(function (f) { return status(f.id) === 'done'; }).length;
-  var h = '<section class="hero"><div class="big">' + F.length + '</div><div class="hero-t">tâches à faire<br>avant samedi<small>Montplaisant · vendredi 4 décembre</small></div></section>';
-  h += '<p class="intro">Prenez une tâche. Suivez les étapes et les dessins. Appuyez sur « Terminé ».</p>';
-  h += '<div class="segs">' + F.map(function (f) { return '<i class="' + status(f.id) + '"></i>'; }).join('') + '</div>';
-  h += '<nav class="tabs">';
+  var h = '<header class="head"><h1 class="title"><span class="u">Préparation</span><br><span class="u">Montplaisant</span></h1><span class="ring">' + nDone() + '/' + F.length + '</span></header>';
+  h += '<p class="sub">Vendredi 4 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
+  h += '<nav class="filters">';
   [['all', 'Toutes'], ['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Faites']].forEach(function (t) {
-    h += '<button class="tab" data-f="' + t[0] + '" aria-pressed="' + (filter === t[0]) + '">' + t[1] + '</button>';
+    h += '<button data-f="' + t[0] + '" aria-pressed="' + (filter === t[0]) + '">' + t[1] + '</button>';
   });
   h += '</nav>';
   CHAPS.forEach(function (c) {
-    var all = F.filter(function (f) { return f.ch === c.k; });
-    var list = all.filter(function (f) { return filter === 'all' || status(f.id) === filter; });
+    var list = F.filter(function (f) { return f.ch === c.k && (filter === 'all' || status(f.id) === filter); });
     if (!list.length) return;
-    h += '<section class="chap"><div class="chap-h"><div class="chap-l">' + c.k + '</div><div class="chap-t">' + c.t + '<small>' + c.s + '</small></div><div class="chap-n">' + all.length + ' fiche' + (all.length > 1 ? 's' : '') + '</div></div>';
+    h += '<div class="lab"><b>' + c.t + '</b> — ' + c.s + '</div><div class="list">';
     list.forEach(function (f) {
       var s = status(f.id), w = ST[f.id] && ST[f.id].who;
-      h += '<button class="row ' + s + '" data-go="' + f.id + '"><span class="row-c">' + f.id + '</span><span><span class="row-t">' + esc(f.t) + '</span>' +
-        '<span class="row-m" style="display:block">' + esc(f.when) + ' · ' + pers(f.ppl) + ' · ' + esc(f.dur) + (s === 'doing' && w ? ' · ' + esc(w) : '') + '</span></span><span class="box ' + s + '"></span></button>';
+      h += '<button class="row ' + s + '" data-go="' + f.id + '"><span class="idx">' + f.id + '</span><span><span class="rt">' + esc(f.t) + '</span>' +
+        '<span class="rm">' + meta(f) + (s === 'doing' && w ? ' — ' + esc(w) : '') + '</span></span><span class="st ' + s + '"></span></button>';
     });
-    h += '</section>';
+    h += '</div>';
   });
   h += '<p class="foot">Les statuts sont gardés sur ce téléphone.</p>';
   $('view').innerHTML = h;
   $('act').classList.add('hidden');
 }
 
-var FIGS = [];
-function figure(fid, views) {
-  var i = FIGS.length; FIGS.push(views);
-  var h = '<div class="fig" data-figbox="' + i + '"><div class="fig-h"><span class="fig-n">FIG ' + fid + '</span><span class="views">';
-  views.forEach(function (v, k) { h += '<button class="vw" data-fv="' + i + ':' + k + '" aria-pressed="' + (k === 0) + '">' + esc(v[0]) + '</button>'; });
-  h += '</span></div><div class="fig-b" id="fb' + i + '">' + views[0][1]() + '</div>';
-  h += '<div class="fig-f"><button class="zbtn" data-zoom="' + i + '">⤢ Agrandir</button></div></div>';
-  return h;
-}
-
 function renderFiche(id) {
   var f = BY[id]; if (!f) { location.hash = ''; return; }
-  document.body.classList.add('is-fiche');
-  FIGS = [];
-  var chap = CHAPS.filter(function (c) { return c.k === f.ch; })[0], s = status(f.id), w = ST[f.id] && ST[f.id].who;
-  var h = '<section class="f-top"><span class="chip">' + chap.t + '</span> ' +
-    (s === 'doing' ? '<span class="chip dim">En cours' + (w ? ' · ' + esc(w) : '') + '</span>' : s === 'done' ? '<span class="chip ok">Fait</span>' : '') +
-    (f.who ? ' <span class="chip acc">' + esc(f.who) + '</span>' : '') +
-    '<div class="f-code">' + f.id + '</div><h1 class="f-title">' + esc(f.t) + '</h1></section>';
-  h += '<div class="facts"><div class="fact"><span class="mono">Quand</span><b>' + esc(f.when) + '</b></div><div class="fact"><span class="mono">Équipe</span><b>' + pers(f.ppl) + '</b></div><div class="fact"><span class="mono">Durée</span><b>' + esc(f.dur) + '</b></div></div>';
+  var s = status(f.id), w = ST[f.id] && ST[f.id].who, chap = CHAPS.filter(function (c) { return c.k === f.ch; })[0];
+  var h = '<header class="head"><span class="code">' + f.id + ' — ' + chap.t +
+    (s === 'doing' ? ' <span class="pill doing">En cours' + (w ? ', ' + esc(w) : '') + '</span>' : s === 'done' ? ' <span class="pill done">Fait</span>' : '') +
+    '</span><button class="ring" id="back" aria-label="Retour">←</button></header>';
+  h += '<div class="fhead"><h1 class="ftitle"><span class="u">' + esc(f.t) + '</span></h1></div>';
+  h += '<div class="facts"><div class="fact"><small>Quand</small><b>' + esc(f.when) + '</b></div><div class="fact"><small>Équipe</small><b>' + esc(f.ppl) + ' pers.</b></div><div class="fact"><small>Durée</small><b>' + esc(f.dur) + '</b></div></div>';
+  if (f.who) h += '<div class="sec"><span>' + esc(f.who) + '</span></div>';
   if (f.after && f.after.length) {
-    h += '<section class="sec"><div class="sec-h">D’abord<span>' + f.after.length + '</span></div>';
-    f.after.forEach(function (d) { h += '<a class="dep" href="#/' + d + '"><span class="arw">↘</span><span class="mono">' + d + '</span><span>' + esc(BY[d].t) + '</span><span class="box ' + status(d) + '"></span></a>'; });
-    h += '</section>';
+    h += '<div class="sec"><span>D’abord</span><span>' + f.after.length + '</span></div><div class="items">';
+    f.after.forEach(function (d) { h += '<a class="dep" href="#/' + d + '"><span class="idx" style="padding:0">' + d + '</span><span class="t">' + esc(BY[d].t) + '</span><span class="st ' + status(d) + '"></span></a>'; });
+    h += '</div>';
   }
-  h += '<section class="sec"><div class="sec-h">Matériel<span>' + f.mat.length + '</span></div><div class="mat">';
+  h += '<div class="sec"><span>Matériel</span><span>' + f.mat.length + '</span></div><div class="items">';
   f.mat.forEach(function (m) {
-    h += '<div class="m"><div class="m-i">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : icon(m.i)) + '</div><div class="m-t">' + esc(m.t) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</div></div>';
+    h += '<div class="mat"><div class="thumb">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : icon(m.i)) + '</div><div class="t">' + esc(m.t) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</div></div>';
   });
-  for (var q = 0; q < (3 - f.mat.length % 3) % 3; q++) h += '<div class="m fill"></div>';
-  h += '</div></section><section class="sec"><div class="sec-h">Étapes<span>' + f.steps.length + '</span></div>';
+  h += '</div><div class="sec"><span>Étapes</span><span>' + f.steps.length + '</span></div><div class="items">';
+  var first = true;
   f.steps.forEach(function (st, i) {
-    var n = (i + 1 < 10 ? '0' : '') + (i + 1);
-    h += '<div class="step"><div class="step-h"><div class="num">' + n + '</div><p>' + esc(st.t) + '</p></div>' + (st.v ? figure(f.id + '.' + (i + 1), st.v) : '') + '</div>';
+    h += '<div class="step"><div class="sh"><span class="idx">' + (i < 9 ? '0' : '') + (i + 1) + '</span><p>' + esc(st.t) + '</p></div>';
+    (st.v || []).forEach(function (v) {
+      h += '<div class="view"><div class="vcap"><span>' + esc(v[0]) + '</span>' + (first ? '<span>Doigt appuyé : loupe</span>' : '') + '</div><div class="fz">' + v[1]() + '</div></div>';
+      first = false;
+    });
+    h += '</div>';
   });
-  h += '</section>';
-  if (f.note) h += '<div class="sec-h" style="padding-top:18px">À savoir</div><div class="note">' + esc(f.note) + '</div>';
+  h += '</div>';
+  if (f.note) h += '<div class="sec"><span>À savoir</span></div><p class="note">' + esc(f.note) + '</p>';
   h += '<div class="pad"></div>';
   $('view').innerHTML = h;
   window.scrollTo(0, 0);
+  $('back').addEventListener('click', function () { location.hash = ''; });
 
   var a = '';
-  if (s === 'todo') a = '<button class="btn" data-take="' + f.id + '">Je prends cette tâche</button>';
-  else if (s === 'doing') a = '<button class="btn ghost" data-undo="' + f.id + '">Lâcher</button><button class="btn ok" data-done="' + f.id + '">Terminé ✓</button>';
-  else a = '<button class="btn ghost" style="flex:1" data-undo="' + f.id + '">Rouvrir la tâche</button>';
+  if (s === 'todo') a = '<button class="btn" data-take="' + f.id + '"><span>Je prends cette tâche</span><span>→</span></button>';
+  else if (s === 'doing') a = '<button class="btn min" data-undo="' + f.id + '">Lâcher</button><button class="btn done" data-done="' + f.id + '"><span>C’est terminé</span><span>✓</span></button>';
+  else a = '<button class="btn" data-undo="' + f.id + '"><span>Rouvrir la tâche</span><span>↺</span></button>';
   $('actin').innerHTML = a;
   $('act').classList.remove('hidden');
 }
 
 function render() {
-  var d = F.filter(function (f) { return status(f.id) === 'done'; }).length;
-  $('prog').textContent = (d < 10 ? '0' : '') + d + '/' + F.length;
   var m = location.hash.match(/^#\/([A-Z]\d\d)$/);
   if (m) renderFiche(m[1]); else renderList();
 }
 
-/* ---------- zoom ---------- */
-var zl = 200, zf = null;
-function zoomSet() { $('zoomin').style.width = zl + '%'; $('zlvl').textContent = zl + ' %'; }
+/* ---------- loupe : doigt appuyé sur un dessin ---------- */
+var LZ = 2.6, LR = 84, lp = { el: null, t: null, on: false, x: 0, y: 0 };
+function loupeShow(el, x, y) {
+  var svgEl = el.querySelector('svg'); if (!svgEl) return;
+  var r = svgEl.getBoundingClientRect();
+  if (!lp.on) { $('loupein').innerHTML = svgEl.outerHTML; lp.on = true; $('loupe').classList.add('on'); }
+  var inner = $('loupein'); inner.style.width = (r.width * LZ) + 'px';
+  inner.style.left = (LR - (x - r.left) * LZ) + 'px'; inner.style.top = (LR - (y - r.top) * LZ) + 'px';
+  var L = $('loupe'); L.style.left = Math.max(4, Math.min(window.innerWidth - 2 * LR - 4, x - LR)) + 'px'; L.style.top = Math.max(4, y - 2 * LR - 36) + 'px';
+}
+function loupeHide() { lp.on = false; clearTimeout(lp.t); $('loupe').classList.remove('on'); }
+document.addEventListener('touchstart', function (e) {
+  var el = e.target.closest('.fz'); if (!el) return;
+  var t = e.touches[0]; lp.el = el; lp.x = t.clientX; lp.y = t.clientY;
+  clearTimeout(lp.t); lp.t = setTimeout(function () { loupeShow(el, lp.x, lp.y); }, 220);
+}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  if (!lp.el) return;
+  var t = e.touches[0];
+  if (lp.on) { e.preventDefault(); loupeShow(lp.el, t.clientX, t.clientY); return; }
+  if (Math.abs(t.clientX - lp.x) > 8 || Math.abs(t.clientY - lp.y) > 8) { clearTimeout(lp.t); lp.el = null; }
+}, { passive: false });
+document.addEventListener('touchend', function () { lp.el = null; loupeHide(); });
+document.addEventListener('touchcancel', function () { lp.el = null; loupeHide(); });
+document.addEventListener('contextmenu', function (e) { if (e.target.closest('.fz')) e.preventDefault(); });
+document.addEventListener('mousemove', function (e) {
+  if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+  var el = e.target.closest && e.target.closest('.fz');
+  if (el) { lp.on && lp.el !== el && loupeHide(); lp.el = el; loupeShow(el, e.clientX, e.clientY); } else if (lp.on) { lp.el = null; loupeHide(); }
+});
 
-/* ---------- événements ---------- */
+/* ---------- actions ---------- */
 var pending = null;
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-go],[data-f],[data-take],[data-done],[data-undo],[data-fv],[data-zoom]');
+  var t = e.target.closest('[data-go],[data-f],[data-take],[data-done],[data-undo]');
   if (!t) return;
   var d = t.dataset;
   if (d.go) { location.hash = '#/' + d.go; return; }
@@ -301,28 +317,12 @@ document.addEventListener('click', function (e) {
   if (d.take) { pending = d.take; $('dlgname').value = myName(); $('dlg').classList.add('on'); setTimeout(function () { $('dlgname').focus(); }, 60); return; }
   if (d.done) { setStatus(d.done, 'done'); return; }
   if (d.undo) { setStatus(d.undo, 'todo'); return; }
-  if (d.fv) {
-    var p = d.fv.split(':'), i = +p[0], k = +p[1];
-    $('fb' + i).innerHTML = FIGS[i][k][1]();
-    t.parentNode.querySelectorAll('.vw').forEach(function (b) { b.setAttribute('aria-pressed', b === t); });
-    $('fb' + i).dataset.k = k;
-    return;
-  }
-  if (d.zoom) {
-    var j = +d.zoom, kk = +($('fb' + j).dataset.k || 0);
-    $('zoomin').innerHTML = FIGS[j][kk][1](); zl = 200; zoomSet(); $('zoom').classList.add('on');
-    $('zoomb').scrollTop = 0; $('zoomb').scrollLeft = 0;
-  }
 });
-$('zplus').addEventListener('click', function () { zl = Math.min(400, zl + 50); zoomSet(); });
-$('zminus').addEventListener('click', function () { zl = Math.max(100, zl - 50); zoomSet(); });
-$('zclose').addEventListener('click', function () { $('zoom').classList.remove('on'); });
 $('dlgok').addEventListener('click', function () {
   var n = $('dlgname').value.trim(); if (!n) { $('dlgname').focus(); return; }
   setMyName(n); $('dlg').classList.remove('on'); setStatus(pending, 'doing', n);
 });
 $('dlgno').addEventListener('click', function () { $('dlg').classList.remove('on'); });
-$('back').addEventListener('click', function () { location.hash = ''; });
 window.addEventListener('hashchange', render);
 render();
 })();

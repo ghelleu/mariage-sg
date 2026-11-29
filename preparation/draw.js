@@ -5,12 +5,12 @@
 'use strict';
 
 var C = {
-  ink: '#141414', dim: '#2F3BA0', acc: '#D9442A', paper: '#FAF8F3', white: '#FFFFFF',
-  tint: '#EEEAE0', tint2: '#E2DCCD', green: '#C5D3A0', greenD: '#8FA35E', wine: '#8A1C2B',
-  felt: '#EADBB8', metal: '#E4E7EA', glass: '#EEF2F5', blueT: 'rgba(47,59,160,.10)', accT: 'rgba(217,68,42,.10)'
+  ink: '#13200F', dim: '#13200F', acc: '#6A4FD0', paper: '#E3E3E0', white: '#FFFFFF',
+  tint: '#D2D2CE', tint2: '#C2C2BE', green: '#9ED493', greenD: '#4F8A46', wine: '#3B1C22',
+  felt: '#E6DFCC', metal: '#F4F4F2', glass: '#FFFFFF', blueT: 'rgba(187,166,242,.35)', accT: '#D9CCFA', lilac: '#BBA6F2', mint: '#9ED493'
 };
 var W = 1.2, WT = 0.7, VE = ' vector-effect="non-scaling-stroke"';
-var MONO = "'JetBrains Mono',ui-monospace,Menlo,monospace";
+var SANS = "'Inter Tight','Helvetica Neue',Arial,sans-serif";
 var uid = 0;
 
 function f(n) { return Math.round(n * 100) / 100; }
@@ -35,17 +35,18 @@ function el(cx, cy, rx, ry, o) { return '<ellipse cx="' + f(cx) + '" cy="' + f(c
 function rc(x, y, w, h, o) { o = o || {}; return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + (o.r || 0) + '"' + st(o) + '/>'; }
 function tx(x, y, s, o) {
   o = o || {};
-  var size = o.size || 8.5, a = o.a || 'start';
+  var size = (o.size || 8.5) * 1.22, a = o.a || 'start';
   var tr = o.rot ? ' transform="rotate(' + o.rot + ' ' + f(x) + ' ' + f(y) + ')"' : '';
-  var t = o.upper === false ? s : String(s).toUpperCase();
-  return '<text x="' + f(x) + '" y="' + f(y) + '" font-family="' + (o.sans ? "'Inter Tight',Inter,Arial,sans-serif" : MONO) + '" font-size="' + size + '" letter-spacing="' + (o.ls === undefined ? 0.3 : o.ls) + '" font-weight="' + (o.wt || 500) + '" fill="' + (o.c || C.ink) + '" text-anchor="' + a + '"' + tr + '>' + t + '</text>';
+  var t = String(s);
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return '<text x="' + f(x) + '" y="' + f(y) + '" font-family="' + SANS + '" font-size="' + f(size) + '" font-weight="' + (o.wt >= 600 ? 500 : 400) + '" fill="' + (o.c || C.ink) + '" text-anchor="' + a + '"' + tr + '>' + t + '</text>';
 }
 function svg(w, h, body, defs) {
   return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">' + (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
 }
 function hatch(color) {
   var id = 'h' + (++uid);
-  return { id: id, def: '<pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="' + (color || C.ink) + '" stroke-width="0.6"/></pattern>', url: 'url(#' + id + ')' };
+  return { id: id, def: '<pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="' + (color || '#8C8C88') + '" stroke-width="0.6"/></pattern>', url: 'url(#' + id + ')' };
 }
 
 /* ---------- cotes ---------- */
@@ -67,7 +68,7 @@ function dim(x1, y1, x2, y2, label, off, o) {
   var mx = (a1[0] + a2[0]) / 2, my = (a1[1] + a2[1]) / 2;
   var tsign = o.textSide || -1;
   var rad = ang * Math.PI / 180, tnx = Math.sin(rad), tny = -Math.cos(rad);
-  s += tx(mx - tnx * tsign * 3.5 + (tsign > 0 ? -tnx * 7 : 0), my - tny * tsign * 3.5 + (tsign > 0 ? -tny * 7 : 0), label, { c: c, a: 'middle', size: o.size || 8, rot: Math.abs(ang) > 0.5 ? ang : 0, wt: 600 });
+  s += tx(mx - tnx * tsign * 3.5 + (tsign > 0 ? -tnx * 7 : 0), my - tny * tsign * 3.5 + (tsign > 0 ? -tny * 7 : 0), label, { c: c, a: 'middle', size: o.size || 8, rot: Math.abs(ang) > 0.5 ? ang : 0, wt: 500 });
   return s;
 }
 /* cote en chaîne : pts sur une droite, labels entre chaque paire */
@@ -80,7 +81,7 @@ function chain(pts, labels, off, o) {
 function lead(x, y, tx2, ty2, label, o) {
   o = o || {};
   var c = o.c || C.ink, right = tx2 >= x, s = '';
-  var tw = String(label).length * ((o.size || 8) * 0.6 + 0.3);
+  var tw = String(label).length * ((o.size || 8) * 1.22 * 0.52);
   if (right && tx2 + 11 + tw > 336) tx2 = 336 - 11 - tw;
   if (!right && tx2 - 11 - tw < 4) tx2 = 15 + tw;
   if (right && tx2 < x + 6) { right = false; tx2 = Math.max(15 + tw, x - 20); }
@@ -91,15 +92,15 @@ function lead(x, y, tx2, ty2, label, o) {
 }
 /* loupe : cercle pointillé et lettre */
 function loupe(cx, cy, r, letter) {
-  return cr(cx, cy, r, { c: C.acc, w: W, d: '3 3' }) + cr(cx + r * 0.72, cy - r * 0.72, 6.5, { f: C.acc, c: 'none' }) +
-    tx(cx + r * 0.72, cy - r * 0.72 + 3, letter, { a: 'middle', c: '#fff', size: 8, wt: 700 });
+  return cr(cx, cy, r, { c: C.ink, w: W }) + cr(cx + r * 0.72, cy - r * 0.72, 7.5, { f: C.lilac, c: C.ink, w: W }) +
+    tx(cx + r * 0.72, cy - r * 0.72 + 3.3, letter, { a: 'middle', c: C.ink, size: 7.5, wt: 600 });
 }
 function tag(x, y, s, o) {
   o = o || {};
-  var w = s.length * 5.4 + 10;
-  return rc(o.a === 'middle' ? x - w / 2 : x, y - 8, w, 12, { f: o.f || C.ink, c: 'none' }) + tx(o.a === 'middle' ? x : x + 5, y + 1.5, s, { c: o.c || '#fff', size: 7.5, wt: 600, a: o.a === 'middle' ? 'middle' : 'start' });
+  var w = String(s).length * 5.6 + 12;
+  return rc(o.a === 'middle' ? x - w / 2 : x, y - 9, w, 14, { f: C.lilac, c: 'none' }) + tx(o.a === 'middle' ? x : x + 6, y + 2, s, { c: C.ink, size: 7.6, wt: 600, a: o.a === 'middle' ? 'middle' : 'start' });
 }
-function north(x, y, label) { return tx(x, y, label, { size: 7.5, c: C.ink, wt: 600, ls: 1 }); }
+function north(x, y, label) { return tx(x, y, label, { size: 7.5, c: C.ink }); }
 function arrowL(x1, y1, x2, y2, o) {
   o = o || {};
   var c = o.c || C.acc, a = Math.atan2(y2 - y1, x2 - x1), h = 6;
@@ -160,7 +161,7 @@ RoomPlan.prototype.draw = function (opt) {
   var H = hatch(C.ink);
   this.defs = (this.defs || '') + H.def;
   // murs en poché hachuré
-  var wall = function (xa, ya, xb, yb) { return rc(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya), { f: H.url, c: C.ink, w: W }); };
+  var wall = function (xa, ya, xb, yb) { return rc(Math.min(xa, xb), Math.min(ya, yb), Math.abs(xb - xa), Math.abs(yb - ya), { f: C.ink, c: C.ink, w: W }); };
   // mur des fenêtres (gauche) avec ouvertures
   var wins = [[60, 210], [300, 450], [540, 690], [840, 1040], [1190, 1340], [1430, 1580], [1670, 1820]];
   var yy = 0;
@@ -187,9 +188,9 @@ RoomPlan.prototype.draw = function (opt) {
   // ouverture vers le salon (en haut, à droite du pignon)
   // libellés
   if (!opt.noLabels) {
-    s += north((x0 + x1) / 2, y0 - 14, '↑ salon').replace('text-anchor="start"', 'text-anchor="middle"');
-    s += tx(x0 - 44, (y0 + y1) / 2, 'fenêtres · grandes portes', { a: 'middle', rot: -90, size: 7.5, wt: 600, ls: 1 });
-    s += tx(x1 + 15, (y0 + y1) / 2, 'côté maison · cuisine', { a: 'middle', rot: 90, size: 7.5, wt: 600, ls: 1 });
+    s += tx((x0 + x1) / 2, y0 - 14, '↑ Salon', { a: 'middle', size: 7.5 });
+    s += tx(x0 - 44, (y0 + y1) / 2, 'Fenêtres · grandes portes', { a: 'middle', rot: -90, size: 7.5 });
+    s += tx(x1 + 17, (y0 + y1) / 2, 'Côté maison · cuisine', { a: 'middle', rot: 90, size: 7.5 });
   }
   return s;
 };
