@@ -20,6 +20,7 @@ var IC = {
   banquette: '<path d="M8 22h32v10H8zM8 22v-8h32v8M10 32v8M38 32v8"/>',
   banc: '<path d="M4 22h40v4H4zM10 26v14M38 26v14"/>',
   caisse: '<path d="M6 16h36v24H6zM6 24h36M14 16v24M24 16v24M34 16v24"/>',
+  connecteur: '<path d="M18 18h12v12H18z" fill="#13200F"/><path d="M24 8v10M24 30v10M8 24h10M30 24h10"/>',
   pince: '<path d="M16 44l6-20M32 44l-6-20M22 24l2-18 2 18"/>',
   sapin: '<path d="M24 4l12 16h-6l10 14H8l10-14h-6z"/><path d="M24 34v10"/>',
   feuillage: '<path d="M8 36C12 18 26 12 40 12 38 26 30 38 8 36z"/><path d="M8 36L30 18"/>',
@@ -41,6 +42,7 @@ var P = {
   bougies: 'https://m.media-amazon.com/images/I/71llUqF37+L._AC_SL1500_.jpg',
   nappe: 'https://m.media-amazon.com/images/I/61tXreOfJML._AC_SL1500_.jpg',
   serflexBlanc: 'https://m.media-amazon.com/images/I/51ORWb3zK2L._AC_SL1200_.jpg',
+  grille: 'https://static01.galaxus.com/productimages/6/6/6/2/1/8/6/4/6/5/0/4/8/3/0/7/0/9/4/01a0e069-d1ea-7e96-ac09-6f8b25a68766_sea.jpeg',
   serflexVert: 'https://m.media-amazon.com/images/I/71cfiTqI-iL._AC_SL1500_.jpg',
   guirlande: 'https://m.media-amazon.com/images/I/81kQO-XSLnL._AC_SL1500_.jpg',
   nylon: 'https://m.media-amazon.com/images/I/71Z9lpCLu2L._AC_SL1500_.jpg',
@@ -116,12 +118,16 @@ var F = [
       { t: 'Enfiler un groupe de 6 bougeoirs sur les vis : jamais deux fois la même taille.', v: [['Éclaté', FIG.eclate], ['Monté', FIG.assemble]] }
     ] },
 
-  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: '14:00', dur: '1 h 30', ppl: '2', who: 'avec Guillaume',
-    mat: [{ t: 'Caisse « bibliothèque »', s: 'plaques de grille', i: 'caisse' }, { t: 'Serflex blancs', img: P.serflexBlanc }, { t: 'Pince coupante', i: 'pince' }],
+  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: '14:00', dur: '1 h 30', ppl: '2', who: 'Avec Guillaume',
+    mat: [
+      { t: '41 panneaux de grille', s: 'caisse « bibliothèque »', img: P.grille }, { t: '82 connecteurs', s: 'dans la même caisse', i: 'connecteur' },
+      { t: '82 serflex blancs', img: P.serflexBlanc }, { t: 'Pince coupante', i: 'pince' }
+    ],
     steps: [
-      { t: 'Assembler les plaques de grille en une longue bande de 30 cm de haut.', v: [['Élévation', FIG.elevBande], ['Détail D', FIG.detailSerflex]] },
-      { t: 'Courber la bande en cercle de 4 m de diamètre.', v: [['Iso', FIG.isoCouronne], ['Plan', FIG.planCouronne]] },
-      { t: 'Poser un serflex blanc à chaque jonction. Couper les bouts.' },
+      { t: 'Sortir de la caisse les panneaux de grille et les connecteurs. Compter 41 panneaux et 82 connecteurs.', v: [['Le kit', FIG.crKit]] },
+      { t: 'Au sol, assembler les 41 panneaux en une seule ligne droite : un connecteur en haut et un en bas de chaque jonction.', v: [['La ligne', FIG.crLigne]] },
+      { t: 'Courber doucement la ligne pour former un cercle. Relier le dernier panneau au premier avec 2 connecteurs.', v: [['Le cercle', FIG.crCercle]] },
+      { t: 'À chaque jonction, ajouter 2 serflex : un juste sous le connecteur du haut, un juste au-dessus du connecteur du bas.', v: [['Détail A · une jonction', FIG.crJonction], ['Poser un serflex', FIG.crSerflex]] },
       { t: 'Laisser la structure au sol.' }
     ] },
 

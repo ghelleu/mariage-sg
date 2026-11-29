@@ -451,6 +451,138 @@ function coucheCouronne(n) {
   return svg(340, 206, s, H.def);
 }
 
+/* ---------- couronne : montage de la structure (4 étapes) ---------- */
+var PAS = 30.75, NP = 41;
+function panelIso(P, x, y, ux, uy, w, h, o) {
+  o = o || {};
+  var q = function (t, z) { return P(x + ux * t, y + uy * t, z); }, s = '', n = o.n || 5;
+  s += pl([q(0, 0), q(w, 0), q(w, h), q(0, h)], { close: true, f: o.f || C.white, c: C.ink, w: W, op: o.op });
+  for (var i = 1; i < n; i++) {
+    var a = q(w * i / n, 0), b = q(w * i / n, h); s += ln(a[0], a[1], b[0], b[1], { w: WT, op: o.op });
+    a = q(0, h * i / n); b = q(w, h * i / n); s += ln(a[0], a[1], b[0], b[1], { w: WT, op: o.op });
+  }
+  return s;
+}
+function connecteur(px, py, r) { return cr(px, py, r || 2.6, { f: C.ink, c: 'none' }); }
+
+function crKit() {
+  var P = D.ISO(56, 150, 2.3), s = '';
+  for (var k = 3; k >= 0; k--) s += panelIso(P, 0, -k * 6, 1, 0, 30, 30, { n: 6 });
+  var a = P(0, 0, 0), b = P(30, 0, 0), c = P(0, 0, 30);
+  s += dim(a[0], a[1], b[0], b[1], '30 cm', 12, { textSide: 1 });
+  s += dim(a[0], a[1], c[0], c[1], '30 cm', -12);
+  s += tag(100, 222, '× ' + NP + ' panneaux', { a: 'middle' });
+  // connecteurs
+  var Q = D.ISO(270, 110, 2.4);
+  for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) s += D.isoBox(Q, i * 6, j * 6, 0, 3, 3, 3, { f1: '#5A6355', f2: C.ink, f3: '#2E382A', c: C.ink });
+  s += tag(272, 222, '× ' + (2 * NP) + ' connecteurs', { a: 'middle' });
+  return svg(340, 236, s);
+}
+
+function crLigne() {
+  var P = D.ISO(22, 58, 1.2), s = '', H = 30, pos = [0, 1, 2, 3, 4, null, NP - 2, NP - 1], x = 0, joints = [];
+  var xs = [];
+  pos.forEach(function (n) {
+    if (n === null) { x += 26; return; }
+    xs.push([x, n]); x += PAS;
+  });
+  xs.forEach(function (e) { s += panelIso(P, e[0], 0, 1, 0, PAS - 0.75, H, { n: 4 }); });
+  // connecteurs aux jonctions (entre panneaux qui se touchent)
+  xs.forEach(function (e, i) {
+    if (i === 0 || xs[i - 1][1] !== e[1] - 1) return;
+    var t = P(e[0] - 0.4, 0, H), b = P(e[0] - 0.4, 0, 0);
+    s += connecteur(t[0], t[1]) + connecteur(b[0], b[1]);
+  });
+  // coupure
+  var g = xs[4][0] + PAS + 13;
+  [-5, 5].forEach(function (d) {
+    var p1 = P(g + d - 3, 0, -4), p2 = P(g + d, 0, 12), p3 = P(g + d - 4, 0, 20), p4 = P(g + d, 0, 34);
+    s += pl([p1, p2, p3, p4], { w: W });
+  });
+  var m = P(g, 0, 15); s += tx(m[0] + 2, m[1] + 4, '…', { a: 'middle', size: 12 });
+  // numéros
+  xs.forEach(function (e) { var c = P(e[0] + PAS / 2, 0, 0); s += tx(c[0], c[1] + 14, e[1] + 1, { a: 'middle', size: 7.5, c: '#6B7468' }); });
+  // cote totale
+  var A = P(0, 0, H), B = P(x - 0.75, 0, H);
+  s += dim(A[0], A[1], B[0], B[1], NP + ' panneaux · 12,60 m', -16);
+  var j = P(3 * PAS - 0.4, 0, H);
+  s += lead(j[0], j[1], 250, 112, 'Connecteur en haut', {});
+  var jb = P(3 * PAS - 0.4, 0, 0);
+  s += lead(jb[0], jb[1], 200, 226, 'Connecteur en bas', {});
+  return svg(340, 250, s);
+}
+
+function crCercle() {
+  var P = D.ISO(170, 104, 0.57), s = '', R0 = 200, H = 30, da = 2 * Math.PI / NP, gapC = Math.PI / 4, gap = 2;
+  var segs = [];
+  for (var i = 0; i < NP; i++) {
+    var a0 = gapC + (gap / 2 + i) * da;
+    if (i > NP - 1 - gap) break;
+    segs.push(a0);
+  }
+  var pt = function (a, z) { return P(R0 * Math.cos(a), R0 * Math.sin(a), z); };
+  segs.sort(function (a, b) { return (Math.cos(a) + Math.sin(a)) - (Math.cos(b) + Math.sin(b)); });
+  segs.forEach(function (a0) {
+    var a1 = a0 + da * 0.98, front = Math.cos(a0 + da / 2 - Math.PI / 4) > 0;
+    s += pl([pt(a0, 0), pt(a1, 0), pt(a1, H), pt(a0, H)], { close: true, f: C.white, w: W });
+    var m0 = pt((a0 + a1) / 2, 0), m1 = pt((a0 + a1) / 2, H); s += ln(m0[0], m0[1], m1[0], m1[1], { w: WT });
+    if (front) { var t = pt(a0, H), b = pt(a0, 0); s += connecteur(t[0], t[1], 2) + connecteur(b[0], b[1], 2); }
+  });
+  // flèches de fermeture
+  var e1 = gapC - (gap / 2) * da + 2 * Math.PI, e2 = gapC + (gap / 2) * da;
+  var A1 = pt(e1 - 0.32, H + 12), A2 = pt(e1 - 0.02, H + 12), B1 = pt(e2 + 0.32, H + 12), B2 = pt(e2 + 0.02, H + 12);
+  s += arrowL(A1[0], A1[1], A2[0], A2[1], { c: C.ink, w: 1.6 }) + arrowL(B1[0], B1[1], B2[0], B2[1], { c: C.ink, w: 1.6 });
+  var mid = pt(gapC, -4); s += tx(mid[0], mid[1] + 22, 'Relier le dernier au premier', { a: 'middle', size: 8 });
+  // diamètre
+  var d1 = P(-141.4, 141.4, 0), d2 = P(141.4, -141.4, 0);
+  s += dim(d1[0], d1[1], d2[0], d2[1], 'Ø 4,00 m', 0, { noExt: true });
+  // loupe sur une jonction avant
+  var aj = gapC + (gap / 2 + 5) * da, J = pt(aj, H / 2);
+  s += loupe(J[0], J[1], 15, 'A');
+  return svg(340, 250, s);
+}
+
+function crJonction() {
+  var s = '', y0 = 50, y1 = 244, k = (y1 - y0) / 30, xj = 150;
+  // panneaux (coupés à gauche et à droite)
+  var mesh = function (xa, xb) {
+    var t = '';
+    for (var x = xa; x <= xb + 0.1; x += 5 * k) t += ln(x, y0, x, y1, { w: WT });
+    for (var y = y0; y <= y1 + 0.1; y += 5 * k) t += ln(xa, y, xb, y, { w: WT });
+    return t;
+  };
+  s += mesh(xj - 4 - 3 * 5 * k, xj - 4) + mesh(xj + 4, xj + 4 + 3 * 5 * k);
+  s += ln(xj - 4, y0, xj - 4, y1, { w: 2.2 }) + ln(xj + 4, y0, xj + 4, y1, { w: 2.2 });
+  s += ln(xj - 4 - 3 * 5 * k, y0, xj - 4, y0, { w: 2.2 }) + ln(xj - 4 - 3 * 5 * k, y1, xj - 4, y1, { w: 2.2 });
+  s += ln(xj + 4, y0, xj + 4 + 3 * 5 * k, y0, { w: 2.2 }) + ln(xj + 4, y1, xj + 4 + 3 * 5 * k, y1, { w: 2.2 });
+  // connecteurs
+  s += rc(xj - 13, y0 - 12, 26, 24, { f: C.ink, r: 4 }) + rc(xj - 13, y1 - 12, 26, 24, { f: C.ink, r: 4 });
+  // serflex
+  [y0 + 24, y1 - 24].forEach(function (y) {
+    s += el(xj, y, 14, 4.5, { c: C.acc, w: 2.4 }) + ln(xj + 13, y + 1, xj + 26, y + 7, { c: C.acc, w: 2.4 });
+  });
+  s += lead(xj + 13, y0, 272, 18, 'Connecteur', {});
+  s += lead(xj + 14, y0 + 24, 272, 72, 'Serflex en haut', { c: C.acc, wt: 700 });
+  s += lead(xj + 14, y1 - 24, 272, 222, 'Serflex en bas', { c: C.acc, wt: 700 });
+  s += lead(xj + 13, y1, 272, 262, 'Connecteur', {});
+  s += tx(xj - 4 - 7.5 * 5 * k / 5 * 1, y1 + 30, 'Panneau 1', { a: 'middle', size: 8 }) + tx(xj + 4 + 1.5 * 5 * k, y1 + 30, 'Panneau 2', { a: 'middle', size: 8 });
+  return svg(340, 286, s);
+}
+
+function crSerflex() {
+  var s = '', yT = 40, yB = 140, steps = [['1. Entourer', 0], ['2. Serrer', 1], ['3. Couper', 2]];
+  steps.forEach(function (st, i) {
+    var cx = 58 + i * 112;
+    s += ln(cx - 5, yT, cx - 5, yB, { w: 2.2 }) + ln(cx + 5, yT, cx + 5, yB, { w: 2.2 });
+    var y = 90;
+    if (i === 0) s += el(cx, y, 18, 8, { c: C.acc, w: 2.4 }) + ln(cx + 18, y, cx + 40, y - 18, { c: C.acc, w: 2.4 });
+    if (i === 1) { s += el(cx, y, 9, 3.5, { c: C.acc, w: 2.4 }) + ln(cx + 9, y, cx + 34, y + 10, { c: C.acc, w: 2.4 }); s += arrowL(cx + 38, y + 12, cx + 50, y + 17, { c: C.ink }); }
+    if (i === 2) { s += el(cx, y, 9, 3.5, { c: C.acc, w: 2.4 }) + ln(cx + 9, y, cx + 14, y + 2, { c: C.acc, w: 2.4 }); s += ln(cx + 17, y - 6, cx + 17, y + 10, { c: C.ink, w: WT, d: '2 2' }); s += tx(cx + 22, y + 22, '✂', { size: 11, a: 'start' }); }
+    s += tx(cx, yB + 22, st[0], { a: 'middle', size: 8.5, wt: 600 });
+  });
+  return svg(340, 176, s);
+}
+
 /* ---------- numéros de table : élévation ---------- */
 function elevPlafond() {
   var s = '', x = 150, fl = 330, ce = 34, H = D.hatch(C.ink);
@@ -494,6 +626,7 @@ G.FIG = {
   planMousse: planMousse, coupeMousse: coupeMousse,
   eclate: function () { return eclate(false); }, assemble: function () { return eclate(true); },
   isoCouronne: isoCouronne, planCouronne: planCouronne, elevBande: elevBande, detailSerflex: detailSerflex, couche: coucheCouronne,
+  crKit: crKit, crLigne: crLigne, crCercle: crCercle, crJonction: crJonction, crSerflex: crSerflex,
   ceremonie: planCeremonie, rangeeBancs: rangeeBancs, elevPlafond: elevPlafond, detailAgrafes: detailAgrafes
 };
 })(window);
