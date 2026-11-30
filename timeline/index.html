@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
 /* réglette collante */
-.rail{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.rail{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--ink)}
 .scrub{position:relative;height:74px;margin:0 16px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .scrub svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jal{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 9px;border-top:1px solid var(--ink);scrollbar-width:none}
@@ -56,7 +56,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 @media (prefers-reduced-motion:no-preference){.mode.live i,.mode.rep i{animation:pulse 2s infinite}}
 @keyframes pulse{50%{opacity:.25}}
 .back{flex:none;height:34px;padding:0 12px;background:var(--lilac);color:#13200F;font-size:14px;display:flex;align-items:center;gap:8px}
-.big{margin-top:6px}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.bigrow .pill{margin:0 0 4px}
+.cth{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+.cth h2{font-size:34px;line-height:1.05;letter-spacing:-.02em;font-weight:400;margin:0}
+.cth .pill{margin:0}
 .chap{font-size:15px;color:var(--mute);margin-top:10px}.chap b{font-weight:500;color:var(--ink)}
 .back[hidden]{display:none}
 .note{margin:0 16px 12px;font-size:13px;line-height:1.4;color:var(--mute)}
@@ -135,15 +139,42 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .lnk{display:grid;grid-template-columns:54px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--ink);font-size:17px;text-decoration:none;min-height:48px;width:100%}
 .lnk .tab{font-size:13px;line-height:1.3;color:var(--mute)}
 .code{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.03em;padding:3px 6px 2px;background:var(--faint)}
+
+/* ---------- écran d'ordinateur ---------- */
+@media (min-width: 960px) {
+  .wrap{max-width:1480px}
+  .scrub{height:96px;margin:0 28px}
+  .jal{padding:10px 28px 11px}
+  .body{display:grid;grid-template-columns:minmax(330px,380px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"now cap" "lists cap";align-items:start}
+  .now{grid-area:now;border-right:1px solid var(--ink);align-self:stretch}
+  .lists{grid-area:lists;border-right:1px solid var(--ink);align-self:stretch}
+  .cap{grid-area:cap;grid-row:1 / span 2;border-left:1px solid var(--ink);margin-left:-1px}
+  .clock{padding:22px 24px 16px}
+  .note{margin:0 24px 18px}
+  .big{font-size:80px}
+  .frame{border-top:0}
+  .rows{padding:30px 0 12px}
+  .r{height:36px}.r .lb{font-size:14.5px}.r .br{top:22px}
+  .r .lb{padding-left:10px}
+  .legend,.hint{padding-left:24px;padding-right:24px}
+  .sec{padding:26px 24px 8px}
+  .it{padding:12px 24px 13px}
+  .none{padding:14px 24px 16px}
+  .foot{padding:18px 24px 10px}
+  /* fiche en panneau latéral */
+  .dlg{align-items:stretch;justify-content:flex-end}
+  .sheet{max-width:460px;max-height:none;height:100dvh;border-top:0;border-left:1px solid var(--ink)}
+  @media (prefers-reduced-motion:no-preference){.dlg.on .sheet{animation:side .22s ease-out}}
+  /* contacts en grille */
+  #ct:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));border-bottom:1px solid var(--ink)}
+  #ct .cth{grid-column:1 / -1;padding:26px 24px 20px}
+  #ct .ct{padding:16px 24px 20px;border-right:1px solid var(--ink)}
+}
+@keyframes side{from{transform:translateX(24px);opacity:0}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="head">
-    <h1 class="title">Samedi</h1>
-    <button class="pill" id="v-ct" aria-pressed="false">Contacts</button>
-  </header>
-  <div class="sub">5 décembre 2026 · Château de Montplaisant</div>
 
   <section id="tl">
     <div class="rail">
@@ -151,12 +182,16 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
       <div class="jal" id="jal"></div>
     </div>
 
+    <div class="body">
+    <div class="now">
     <div class="clock">
       <div class="ml"><div class="mode" id="mode"><i></i><span id="modet"></span></div><button class="back" id="back" hidden>Revenir à maintenant</button></div>
-      <div class="big tab" id="big">--:--</div>
+      <div class="bigrow"><div class="big tab" id="big">--:--</div><button class="pill" id="v-ct">Contacts</button></div>
       <div class="chap" id="chap"></div>
     </div>
     <p class="note" id="note" hidden></p>
+    </div>
+    <div class="cap">
 
     <div class="frame" id="frame" aria-label="Le déroulé autour de l’heure choisie">
       <div class="grid" id="grid"></div>
@@ -165,11 +200,15 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
     </div>
     <div class="legend" id="legend"></div>
     <div class="hint">Glisser la réglette du haut ou la capture pour avancer dans la journée. Toucher une ligne pour le détail.</div>
+    </div>
+    <div class="lists">
 
     <div class="sec"><span>En cours</span><span id="nl"></span></div>
     <div class="list" id="live"></div>
     <div class="sec"><span>Ensuite</span></div>
     <div class="list" id="next"></div>
+    </div>
+    </div>
   </section>
 
   <section id="ct" hidden></section>
@@ -193,7 +232,10 @@ const PREP = 'https://mariage-au-chateau.xyz/preparation/#/';
 /* minutes depuis samedi 8:00 */
 IT.forEach((x, i) => { x.o = i; });
 const END = Math.max(...IT.map(x => x.b));            /* 05:00 */
-const BEFORE = 60, AFTER = 120;                       /* fenêtre de la capture */
+const WIDE = matchMedia('(min-width: 960px)');
+let BEFORE, AFTER;                                    /* fenêtre de la capture */
+const setWin = () => { [BEFORE, AFTER] = WIDE.matches ? [75, 225] : [60, 120]; };
+setWin();
 const JAL = DATA.chapters.map(c => [c.t, c.a]);
 const byId = Object.fromEntries(IT.map(x => [x.id, x]));
 
@@ -259,7 +301,7 @@ function drawFrame() {
   $('grid').innerHTML = g;
   $('cur').style.left = `calc(${px(st.m).toFixed(2)}% - 1px)`;
   const l = IT.filter(x => x.pt ? (x.a >= W0 && x.a <= W1) : (x.a < W1 && x.b > W0)).sort((p, q) => p.a - q.a || (q.b - q.a) - (p.b - p.a) || p.o - q.o);
-  if (!l.length) { $('rows').innerHTML = '<div class="fempty">Rien de prévu dans ces trois heures.</div>'; $('legend').innerHTML = ''; return; }
+  if (!l.length) { $('rows').innerHTML = '<div class="fempty">Rien de prévu dans cette fenêtre.</div>'; $('legend').innerHTML = ''; return; }
   const chs = DATA.chapters.filter(c => c.a < W1 && c.b > W0);
   const chr = `<div class="chr">${chs.map(c => { const L = Math.max(0, px(c.a)), R = Math.min(100, px(c.b)); return `<span style="left:${L.toFixed(2)}%;width:${(R - L).toFixed(2)}%">${esc(c.t)}</span>`; }).join('')}</div>`;
   $('rows').innerHTML = chr + l.map(x => {
@@ -305,7 +347,7 @@ function head() {
   if (st.follow && r.mode === 'rep') {
     n.hidden = false;
     n.textContent = r.out
-      ? 'Il est entre 4 h 15 et 8 h : la journée n’a pas commencé. L’app reprendra l’heure à 8 h. ' + (r.days > 0 ? 'Jour J dans ' + r.days + ' jours.' : '')
+      ? 'Il est entre ' + hm(END).replace(':00', ' h').replace(':', ' h ') + ' et 8 h : la journée n’a pas commencé. L’app reprendra l’heure à 8 h. ' + (r.days > 0 ? 'Jour J dans ' + r.days + ' jours.' : '')
       : (r.days > 0 ? 'Jour J dans ' + r.days + ' jours. ' : '') + 'En attendant, l’app pose l’heure d’aujourd’hui sur le samedi. Le 5 décembre, elle suivra l’heure réelle.';
   } else n.hidden = true;
   $('jal').querySelectorAll('button').forEach(b => {
@@ -349,12 +391,12 @@ function tels(s) {
   }).join('');
 }
 function renderContacts() {
-  $('ct').innerHTML = CT.map(c => `<div class="ct"><small>${esc(c[0])}</small><h3>${esc(c[1])}</h3>
+  $('ct').innerHTML = `<div class="cth"><h2>Contacts</h2><button class="pill" id="v-tl">Déroulé</button></div>` + CT.map(c => `<div class="ct"><small>${esc(c[0])}</small><h3>${esc(c[1])}</h3>
     <p>${[c[2], c[5]].filter(Boolean).map(esc).join(' · ')}</p>
     <div class="acts">${c[4] ? tels(c[4]) : ''}${c[3] ? `<a href="mailto:${esc(c[3])}">${esc(c[3])}</a>` : ''}</div></div>`).join('');
 }
 function setView(ct) {
-  $('tl').hidden = ct; $('ct').hidden = !ct; $('v-ct').setAttribute('aria-pressed', ct);
+  $('tl').hidden = ct; $('ct').hidden = !ct;
   history.replaceState(null, '', ct ? '#contacts' : location.pathname + location.search);
   if (ct) renderContacts(); else render();
   window.scrollTo(0, 0);
@@ -396,8 +438,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('.r')) openItem(e.target.dataset.open);
 });
 $('back').addEventListener('click', () => { st.follow = true; tick(); });
-$('v-ct').addEventListener('click', () => setView($('ct').hidden));
+$('v-ct').addEventListener('click', () => setView(true));
+$('ct').addEventListener('click', e => { if (e.target.closest('#v-tl')) setView(false); });
 const ro = new ResizeObserver(() => drawScrub()); ro.observe(scrub);
+WIDE.addEventListener('change', () => { setWin(); render(); });
 setInterval(tick, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
