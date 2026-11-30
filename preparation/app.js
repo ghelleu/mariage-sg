@@ -350,7 +350,7 @@ function setMyName(n) { try { localStorage.setItem(KEY + '-name', n); } catch (e
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var filter = 'all';
-function meta(f) { return [esc(f.when), f.ppl ? esc(f.ppl) + ' pers.' : '', esc(f.dur)].filter(Boolean).join(' — '); }
+function meta(f) { return [f.ppl ? esc(f.ppl) + ' pers.' : '', esc(f.dur)].filter(Boolean).join(' — '); }
 function nDone() { return F.filter(function (f) { return status(f.id) === 'done'; }).length; }
 
 var MODEK = KEY + '-mode';
@@ -363,7 +363,7 @@ function renderList() {
   if (mode === 'grid') { renderGrid(); return; }
   var h = topbar();
   h += '<header class="head"><h1 class="title"><span class="u">Préparation</span><br><span class="u">Montplaisant</span></h1></header>';
-  h += '<p class="sub">Vendredi 4 et samedi 5 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
+  h += '<p class="sub">Vendredi 4 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
   h += '<nav class="filters">';
   [['all', 'Toutes'], ['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Faites']].forEach(function (t) {
     h += '<button data-f="' + t[0] + '" aria-pressed="' + (filter === t[0]) + '">' + t[1] + '</button>';
@@ -418,7 +418,7 @@ function renderFiche(id) {
     (s === 'doing' ? ' <span class="pill doing">En cours' + (w ? ', ' + esc(w) : '') + '</span>' : s === 'done' ? ' <span class="pill done">Fait</span>' : '') +
     '</span><button class="ring" id="back" aria-label="Retour">←</button></header>';
   h += '<div class="fhead"><h1 class="ftitle"><span class="u">' + esc(f.t) + '</span></h1></div>';
-  h += '<div class="facts"><div class="fact"><small>Quand</small><b>' + esc(f.when) + '</b></div><div class="fact"><small>Équipe</small><b>' + (f.ppl ? esc(f.ppl) + ' pers.' : '—') + '</b></div><div class="fact"><small>Durée</small><b>' + (f.dur ? esc(f.dur) : '—') + '</b></div></div>';
+  h += '<div class="facts"><div class="fact"><small>Équipe</small><b>' + (f.ppl ? esc(f.ppl) + ' pers.' : '—') + '</b></div><div class="fact"><small>Durée</small><b>' + (f.dur ? esc(f.dur) : '—') + '</b></div></div>';
   if (f.who) h += '<div class="sec"><span>' + esc(f.who) + '</span></div>';
   if (f.after && f.after.length) {
     h += '<div class="sec"><span>D’abord</span><span>' + f.after.length + '</span></div><div class="items">';
