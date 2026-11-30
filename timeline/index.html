@@ -20,7 +20,7 @@
   --mute:light-dark(rgba(19,32,15,.55),rgba(227,227,224,.55));--faint:light-dark(rgba(19,32,15,.1),rgba(227,227,224,.12));
   --line:light-dark(rgba(19,32,15,.16),rgba(227,227,224,.16));
   --lilac:#BBA6F2;--mint:#9ED493;
-  --c-inst:var(--ink);--c-presta:#86AEF0;--c-musique:#A48DE8;--c-food:#D9A441;--c-act:light-dark(#C2416A,#E58AA8);
+  --c-inst:#7E9A4B;--c-presta:#86AEF0;--c-musique:#A48DE8;--c-food:#D9A441;--c-act:light-dark(#C2416A,#E58AA8);
   --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -83,6 +83,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .txt{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 16px 16px;font-size:17px;line-height:1.42}
 .r .wh{color:var(--ink);font-weight:500;margin-right:6px}
 .r.on .lb .t{font-weight:500}
+.chr{position:relative;height:24px;margin:0 0 8px}
+.chr span{position:absolute;top:0;height:22px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;line-height:22px;padding:0 6px;white-space:nowrap;overflow:hidden;box-shadow:inset 2px 0 0 var(--bg)}
 .fempty{padding:34px 16px 30px;font-size:15px;color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px 0;font-size:12px;color:var(--mute)}
 .legend span{display:flex;align-items:center;gap:6px}
@@ -258,7 +260,9 @@ function drawFrame() {
   $('cur').style.left = `calc(${px(st.m).toFixed(2)}% - 1px)`;
   const l = IT.filter(x => x.pt ? (x.a >= W0 && x.a <= W1) : (x.a < W1 && x.b > W0)).sort((p, q) => p.a - q.a || (q.b - q.a) - (p.b - p.a) || p.o - q.o);
   if (!l.length) { $('rows').innerHTML = '<div class="fempty">Rien de prévu dans ces trois heures.</div>'; $('legend').innerHTML = ''; return; }
-  $('rows').innerHTML = l.map(x => {
+  const chs = DATA.chapters.filter(c => c.a < W1 && c.b > W0);
+  const chr = `<div class="chr">${chs.map(c => { const L = Math.max(0, px(c.a)), R = Math.min(100, px(c.b)); return `<span style="left:${L.toFixed(2)}%;width:${(R - L).toFixed(2)}%">${esc(c.t)}</span>`; }).join('')}</div>`;
+  $('rows').innerHTML = chr + l.map(x => {
     const s = st.m >= x.b ? 'past' : st.m >= x.a ? 'on' : 'next';
     const L = Math.max(0, px(x.a)), R = Math.min(100, px(x.b));
     const right = L > 52;
