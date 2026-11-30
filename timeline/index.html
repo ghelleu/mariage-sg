@@ -106,9 +106,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 /* listes */
 .sec{display:flex;justify-content:space-between;padding:26px 16px 8px;font-size:13px;color:var(--mute)}
 .list{border-bottom:1px solid var(--ink)}
-.it{display:grid;grid-template-columns:54px minmax(0,1fr) 12px;gap:0 12px;width:100%;padding:12px 16px 13px;border-top:1px solid var(--ink);align-items:start}
-.it .k{font-size:14px;padding:3px 0 2px;text-align:center;margin-top:2px}
-.it .k.on{background:var(--lilac);color:#13200F}
+.it{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 12px;width:100%;padding:12px 16px 13px;border-top:1px solid var(--ink);align-items:start}
+.it .k{font-size:14px;padding:2px 0 1px;text-align:center;margin-top:2px;border:1.5px solid var(--c)}
+.it .k.on{background:var(--c);color:var(--kt)}
 .it b{display:block;font-weight:400;font-size:20px;line-height:1.15;letter-spacing:-.01em}
 .it small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 .it small em{font-style:normal;color:var(--ink)}
@@ -137,7 +137,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0;font-size:13px;color:var(--mute)}
 .x{min-width:44px;min-height:44px;text-align:right;font-size:15px;color:var(--ink)}
 .dt{font-size:32px;line-height:1.08;letter-spacing:-.02em;font-weight:400;margin:6px 16px;text-wrap:balance}
-.dtime{font-size:21px;margin:0 16px 16px}
+.dtime{font-size:19px;margin:0 16px 18px;color:var(--mute)}
+.sw{width:28px;height:8px;background:var(--c)}
+.dflag{margin:-6px 16px 16px}
+.txt+.lnks .lnk:first-child{border-top:0}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink)}
 .fact{padding:10px 16px 12px;border-bottom:1px solid var(--ink)}
 .fact:nth-child(even){border-left:1px solid var(--ink)}
@@ -297,6 +300,7 @@ function drawScrub() {
 }
 
 /* ---------- capture ---------- */
+const cv = d => `--c:var(--c-${d});--kt:${d === 'act' || d === 'inst' ? 'light-dark(#fff,#13200F)' : '#13200F'}`;
 const showWho = x => x.who && !x.t.toLowerCase().includes(x.who.toLowerCase());
 function drawFrame() {
   const W0 = st.m - BEFORE, W1 = st.m + AFTER, span = W1 - W0;
@@ -332,14 +336,12 @@ function lists() {
   const L = IT.filter(x => x.a <= st.m && st.m < x.b).sort((p, q) => p.b - q.b || p.o - q.o);
   const N = IT.filter(x => x.a > st.m).sort((p, q) => p.a - q.a || p.o - q.o).slice(0, 5);
   $('nl').textContent = L.length ? L.length + ' en parallèle' : '';
-  $('live').innerHTML = L.length ? L.map(x => `<button class="it" data-open="${x.id}"><span class="k on tab">${hm(x.a)}</span>
+  $('live').innerHTML = L.length ? L.map(x => `<button class="it" data-open="${x.id}" style="${cv(x.dom)}"><span class="k on tab">${hm(x.a)}</span>
       <span><b>${esc(x.t)}</b><small>fin ${hm(x.b)} · encore ${rel(x.b - st.m)}${showWho(x) ? ` · <em>${esc(x.who)}</em>` : ''}</small>${x.flag ? `<span class="flag">${esc(x.flag)}</span>` : ''}
-      <span class="prog" style="display:block"><span style="width:${((st.m - x.a) / (x.b - x.a) * 100).toFixed(1)}%"></span></span></span>
-      <span class="dot" style="background:var(--c-${x.dom})"></span></button>`).join('')
+      <span class="prog" style="display:block"><span style="width:${((st.m - x.a) / (x.b - x.a) * 100).toFixed(1)}%"></span></span></span></button>`).join('')
     : '<div class="none">Rien en cours à cette heure.</div>';
-  $('next').innerHTML = N.length ? N.map(x => `<button class="it" data-open="${x.id}"><span class="k tab">${hm(x.a)}</span>
-      <span><b>${esc(x.t)}</b><small>dans ${rel(x.a - st.m)}${x.pt ? '' : ' · ' + dur(x.b - x.a)}${showWho(x) ? ` · <em>${esc(x.who)}</em>` : ''}</small>${x.flag ? `<span class="flag">${esc(x.flag)}</span>` : ''}</span>
-      <span class="dot" style="background:var(--c-${x.dom})"></span></button>`).join('')
+  $('next').innerHTML = N.length ? N.map(x => `<button class="it" data-open="${x.id}" style="${cv(x.dom)}"><span class="k tab">${hm(x.a)}</span>
+      <span><b>${esc(x.t)}</b><small>dans ${rel(x.a - st.m)}${x.pt ? '' : ' · ' + dur(x.b - x.a)}${showWho(x) ? ` · <em>${esc(x.who)}</em>` : ''}</small>${x.flag ? `<span class="flag">${esc(x.flag)}</span>` : ''}</span></button>`).join('')
     : '<div class="none">Fin de la journée.</div>';
 }
 
@@ -361,23 +363,16 @@ function render() { head(); drawScrub(); drawFrame(); lists(); }
 
 /* ---------- fiche ---------- */
 function openItem(id) {
-  const x = byId[id];
-  const over = IT.filter(y => y !== x && (x.pt ? (y.pt ? y.a === x.a : y.a <= x.a && x.a < y.b) : (y.pt ? x.a <= y.a && y.a < x.b : y.a < x.b && x.a < y.b))).sort((p, q) => p.a - q.a || p.o - q.o);
-  const facts = x.pt ? [['Heure', hm(x.a)], ['Catégorie', DOM[x.dom]]] : [['Début', hm(x.a)], ['Fin', hm(x.b)], ['Durée', dur(x.b - x.a)], ['Catégorie', DOM[x.dom]]];
-  if (x.who) facts.push(['Qui', x.who]);
-  if (x.flag) facts.push(['À vérifier', x.flag]);
-  if (facts.length % 2) facts.push(['', '']);
-  const f = x.f || [];
-  $('sheet').innerHTML = `<div class="sh"><span>Samedi 5</span><button class="x" data-close>Fermer</button></div>
-    <h2 class="dt">${esc(x.t)}</h2><div class="dtime tab">${x.pt ? hm(x.a) : hm(x.a) + ' → ' + hm(x.b)}</div>
-    ${x.n ? `<div class="sec"><span>Déroulé de Sissi</span></div><div class="txt">${esc(x.n).replace(/\n/g, '<br>')}</div>` : ''}
-    <div class="facts">${facts.map(z => `<div class="fact"><small>${esc(z[0])}</small><b>${esc(z[1])}</b></div>`).join('')}</div>
-    ${f.length ? `<div class="sec"><span>Fiches de préparation</span></div><div class="lnks">${f.map(c => FICHES.has(c)
+  const x = byId[id], f = (x.f || []).filter(c => FICHES.has(c));
+  const line = [x.pt ? hm(x.a) : hm(x.a) + ' → ' + hm(x.b) + ' · ' + dur(x.b - x.a), x.who].filter(Boolean).map(esc).join(' · ');
+  $('sheet').style.cssText = cv(x.dom);
+  $('sheet').innerHTML = `<div class="sh"><span class="sw"></span><button class="x" data-close>Fermer</button></div>
+    <h2 class="dt">${esc(x.t)}</h2><div class="dtime tab">${line}</div>
+    ${x.flag ? `<div class="dflag"><span class="flag">${esc(x.flag)}</span></div>` : ''}
+    ${x.n ? `<div class="txt">${esc(x.n).replace(/\n/g, '<br>')}</div>` : ''}
+    ${f.length ? `<div class="lnks">${f.map(c => FICHES.has(c)
       ? `<a class="lnk" href="${PREP}${c}"><span class="code">${c}</span><span>Ouvrir la fiche</span><span>→</span></a>`
-      : `<div class="lnk"><span class="code">${c}</span><span>Fiche pas encore en ligne</span><span></span></div>`).join('')}</div>` : ''}
-    <div class="sec"><span>En même temps</span><span>${over.length}</span></div>
-    <div class="lnks">${over.map(y => `<button class="lnk" data-open="${y.id}"><span class="tab">${hm(y.a)}${y.pt ? '' : '<br>' + hm(y.b)}</span><span>${esc(y.t)}</span><span>→</span></button>`).join('')}</div>
-    <div style="padding:16px"><button class="back" data-goto="${x.a}" style="width:100%;justify-content:center">Placer la capture à ${hm(x.a)}</button></div>`;
+      : `<div class="lnk"><span class="code">${c}</span><span>Fiche pas encore en ligne</span><span></span></div>`).join('')}</div>` : ''}`;
   $('dlg').classList.add('on'); $('sheet').scrollTop = 0;
 }
 function close() { $('dlg').classList.remove('on'); }
