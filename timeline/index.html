@@ -48,15 +48,16 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .jal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.jal button[aria-pressed=true] span{color:var(--bg);opacity:.6}
 
 /* l'heure */
-.clock{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
-  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"big ct" "ctl ctl";align-items:center;gap:8px 12px}
-.clock .big{grid-area:big;margin:0;font-size:clamp(48px,15vw,64px);line-height:.95}
-.clock .pill{grid-area:ct;margin:0}
-.ctl{grid-area:ctl;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.step{display:flex;align-items:stretch;height:36px;border:1px solid var(--ink)}
-.step button{width:44px;font-size:15px;text-align:center}
-.step span{min-width:84px;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 8px;border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
-.step.on span{background:var(--lilac);color:#13200F}.ml{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
+.clock{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--ink);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:12px;--late:light-dark(#C8361E,#FF7A5C);--early:light-dark(#2F8F46,#7FD38F)}
+.cc{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.clock .big{margin:0;font-size:clamp(52px,17vw,72px);line-height:.95}
+.clock.late .big,.clock.late .dv{color:var(--late)}
+.clock.early .big,.clock.early .dv{color:var(--early)}
+.dv{font-size:15px}
+.dv[hidden]{display:none}
+.sb{width:56px;height:56px;border:1px solid var(--ink);font-size:18px;text-align:center;display:flex;align-items:center;justify-content:center}
+.sb:active{background:var(--faint)}.ml{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
 .big{font-size:clamp(56px,19vw,84px);line-height:.92;letter-spacing:-.035em}
 .mode{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .mode i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
@@ -156,9 +157,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .wrap{max-width:1480px}
   .scrub{height:96px;margin:0 28px}
   .jal{padding:10px 28px 11px}
-  .clock{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"big ctl ct";gap:0 28px;padding:14px 28px}
-  .clock .big{font-size:64px}
-  .ctl{justify-content:flex-start;gap:14px}
+  .clock{grid-template-columns:64px auto 64px;justify-content:center;gap:40px;padding:16px 28px}
+  .clock .big{font-size:72px}
+  .sb{width:64px;height:64px}
   .body{display:grid;grid-template-columns:minmax(330px,380px) minmax(0,1fr);grid-template-areas:"lists cap";align-items:start}
   .lists{grid-area:lists;border-right:1px solid var(--ink);align-self:stretch}
   .cap{grid-area:cap;border-left:1px solid var(--ink);margin-left:-1px}
@@ -190,14 +191,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
   <section id="tl">
     <div class="clock">
-      <div class="big tab" id="big">--:--</div>
-      <div class="ctl">
-        <div class="step" role="group" aria-label="Décalage du déroulé">
-          <button id="dm" aria-label="Avancer le déroulé de 5 minutes">−5</button><span id="dv" class="tab" aria-live="polite">À l’heure</span><button id="dp" aria-label="Retarder le déroulé de 5 minutes">+5</button>
-        </div>
+      <button class="sb" id="dm" aria-label="Avancer le déroulé de 5 minutes">−5</button>
+      <div class="cc">
+        <div class="big tab" id="big">--:--</div>
+        <div class="dv tab" id="dv" aria-live="polite" hidden></div>
         <button class="back" id="back" hidden>Revenir à maintenant</button>
       </div>
-      <button class="pill" id="v-ct">Contacts</button>
+      <button class="sb" id="dp" aria-label="Retarder le déroulé de 5 minutes">+5</button>
     </div>
 
     <div class="rail">
@@ -349,8 +349,10 @@ function lists() {
 function head() {
   $('big').textContent = hm(st.m);
   $('back').hidden = st.follow;
-  $('dv').textContent = DL === 0 ? 'À l’heure' : (DL > 0 ? '+' : '−') + Math.abs(DL) + ' min';
-  $('dv').parentNode.classList.toggle('on', DL !== 0);
+  const dv = $('dv'), ck = document.querySelector('.clock');
+  dv.hidden = DL === 0;
+  dv.textContent = DL > 0 ? DL + ' min de retard' : DL < 0 ? -DL + ' min d’avance' : '';
+  ck.classList.toggle('late', DL > 0); ck.classList.toggle('early', DL < 0);
   $('jal').querySelectorAll('button').forEach(b => {
     const m = +b.dataset.m, i = JAL.findIndex(j => j[1] === m), nx = JAL[i + 1];
     const on = st.m >= m && (!nx || st.m < nx[1]);
@@ -441,7 +443,6 @@ function shift(d) {
 }
 $('dm').addEventListener('click', () => shift(-5));
 $('dp').addEventListener('click', () => shift(5));
-$('v-ct').addEventListener('click', () => setView(true));
 $('ct').addEventListener('click', e => { if (e.target.closest('#v-tl')) setView(false); });
 const ro = new ResizeObserver(() => drawScrub()); ro.observe(scrub);
 WIDE.addEventListener('change', () => { setWin(); render(); });
