@@ -38,17 +38,25 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
 /* réglette collante */
-.rail{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--ink)}
+.rail{border-bottom:1px solid var(--ink)}
 .scrub{position:relative;height:74px;margin:0 16px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .scrub svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.jal{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 9px;border-top:1px solid var(--ink);scrollbar-width:none}
+.jal{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--ink);scrollbar-width:none}
 .jal::-webkit-scrollbar{display:none}
 .jal button{flex:none;font-size:14px;padding:7px 12px 6px;border:1px solid var(--ink);border-radius:20px;white-space:nowrap;min-height:34px}
 .jal button span{color:var(--mute);margin-left:6px;font-size:12px}
 .jal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.jal button[aria-pressed=true] span{color:var(--bg);opacity:.6}
 
 /* l'heure */
-.clock{padding:14px 16px 12px}.ml{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
+.clock{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"big ct" "ctl ctl";align-items:center;gap:8px 12px}
+.clock .big{grid-area:big;margin:0;font-size:clamp(48px,15vw,64px);line-height:.95}
+.clock .pill{grid-area:ct;margin:0}
+.ctl{grid-area:ctl;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.step{display:flex;align-items:stretch;height:36px;border:1px solid var(--ink)}
+.step button{width:44px;font-size:15px;text-align:center}
+.step span{min-width:84px;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 8px;border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.step.on span{background:var(--lilac);color:#13200F}.ml{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
 .big{font-size:clamp(56px,19vw,84px);line-height:.92;letter-spacing:-.035em}
 .mode{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .mode i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
@@ -145,18 +153,19 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   .wrap{max-width:1480px}
   .scrub{height:96px;margin:0 28px}
   .jal{padding:10px 28px 11px}
-  .body{display:grid;grid-template-columns:minmax(330px,380px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"now cap" "lists cap";align-items:start}
-  .now{grid-area:now;border-right:1px solid var(--ink);align-self:stretch}
+  .clock{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"big ctl ct";gap:0 28px;padding:14px 28px}
+  .clock .big{font-size:64px}
+  .ctl{justify-content:flex-start;gap:14px}
+  .body{display:grid;grid-template-columns:minmax(330px,380px) minmax(0,1fr);grid-template-areas:"lists cap";align-items:start}
   .lists{grid-area:lists;border-right:1px solid var(--ink);align-self:stretch}
-  .cap{grid-area:cap;grid-row:1 / span 2;border-left:1px solid var(--ink);margin-left:-1px}
+  .cap{grid-area:cap;border-left:1px solid var(--ink);margin-left:-1px}
   .clock{padding:22px 24px 16px}
   .note{margin:0 24px 18px}
-  .big{font-size:80px}
   .frame{border-top:0}
   .rows{padding:30px 0 12px}
   .r{height:36px}.r .lb{font-size:14.5px}.r .br{top:22px}
   .r .lb{padding-left:10px}
-  .legend,.hint{padding-left:24px;padding-right:24px}
+  .legend{padding-left:24px;padding-right:24px}
   .sec{padding:26px 24px 8px}
   .it{padding:12px 24px 13px}
   .none{padding:14px 24px 16px}
@@ -177,32 +186,32 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 <main class="wrap">
 
   <section id="tl">
+    <div class="clock">
+      <div class="big tab" id="big">--:--</div>
+      <div class="ctl">
+        <div class="step" role="group" aria-label="Décalage du déroulé">
+          <button id="dm" aria-label="Avancer le déroulé de 5 minutes">−5</button><span id="dv" class="tab" aria-live="polite">À l’heure</span><button id="dp" aria-label="Retarder le déroulé de 5 minutes">+5</button>
+        </div>
+        <button class="back" id="back" hidden>Revenir à maintenant</button>
+      </div>
+      <button class="pill" id="v-ct">Contacts</button>
+    </div>
+
     <div class="rail">
-      <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Heure de la journée" aria-valuemin="0" aria-valuemax="1260"><svg id="ssvg"></svg></div>
       <div class="jal" id="jal"></div>
+      <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Heure de la journée" aria-valuemin="0" aria-valuemax="1260"><svg id="ssvg"></svg></div>
     </div>
 
     <div class="body">
-    <div class="now">
-    <div class="clock">
-      <div class="ml"><div class="mode" id="mode"><i></i><span id="modet"></span></div><button class="back" id="back" hidden>Revenir à maintenant</button></div>
-      <div class="bigrow"><div class="big tab" id="big">--:--</div><button class="pill" id="v-ct">Contacts</button></div>
-      <div class="chap" id="chap"></div>
-    </div>
-    <p class="note" id="note" hidden></p>
-    </div>
     <div class="cap">
-
     <div class="frame" id="frame" aria-label="Le déroulé autour de l’heure choisie">
       <div class="grid" id="grid"></div>
       <div class="rows" id="rows"></div>
       <div class="cur" id="cur"></div>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="hint">Glisser la réglette du haut ou la capture pour avancer dans la journée. Toucher une ligne pour le détail.</div>
     </div>
     <div class="lists">
-
     <div class="sec"><span>En cours</span><span id="nl"></span></div>
     <div class="list" id="live"></div>
     <div class="sec"><span>Ensuite</span></div>
@@ -213,10 +222,6 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
   <section id="ct" hidden></section>
 
-  <div class="foot">
-    Sources : Google Sheet « Mariage - Data » (07_Déroulé, 03_Prestataires) et document « Déroulé du mariage » de Sissi et Guillaume, relevés le 30 novembre 2026 à 21 h (grille de 5 minutes).
-    Fiches des tâches : <a href="https://mariage-au-chateau.xyz/preparation/">page Préparation</a>.
-  </div>
 </main>
 
 <div class="dlg" id="dlg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -241,7 +246,9 @@ const byId = Object.fromEntries(IT.map(x => [x.id, x]));
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
-const hm = m => { const t = Math.round(480 + m); return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60); };
+let DL = 0;                                            /* décalage du déroulé, en minutes */
+try { DL = +localStorage.getItem('mariage-decalage') || 0; } catch (e) {}
+const hm = m => { const t = Math.round(480 + m + DL); return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60); };
 const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + pad(r) : '') : r + ' min'; };
 const $ = id => document.getElementById(id);
 
@@ -249,10 +256,12 @@ const $ = id => document.getElementById(id);
 const DAY = new Date(2026, 11, 5, 8, 0);
 function realNow() {
   const d = new Date(), ms = d - DAY;
-  if (ms >= 0 && ms <= END * 6e4) return { m: ms / 6e4, mode: 'live' };
+  const lm = ms / 6e4 - DL;
+  if (lm >= 0 && lm <= END) return { m: lm, mode: 'live' };
   /* hors du jour J : l'heure d'aujourd'hui posée sur le samedi */
   const tod = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
-  let m = tod >= 480 ? tod - 480 : tod + 960;
+  let m = (tod >= 480 ? tod - 480 : tod + 960) - DL;
+  if (m < 0) m += 1440;
   const out = m > END;
   return { m: out ? 0 : m, mode: 'rep', out, days: Math.ceil((new Date(2026, 11, 5) - new Date(d.toDateString())) / 864e5) };
 }
@@ -276,8 +285,8 @@ function drawScrub() {
   o += c.map((v, i) => `<rect x="${(i * bw + .4).toFixed(1)}" y="${(base - v / max * (base - top)).toFixed(1)}" width="${Math.max(1, bw - .8).toFixed(1)}" height="${(v / max * (base - top)).toFixed(1)}" fill="${(i + 1) * 15 <= st.m ? 'var(--mute)' : 'var(--ink)'}"/>`).join('');
   o += `<rect x="0" y="${base}" width="${W}" height="1" fill="var(--ink)"/>`;
   DATA.chapters.slice(1).forEach(c => { o += `<rect x="${(x(c.a) - .5).toFixed(1)}" y="${top - 4}" width="1" height="${base - top + 4}" fill="var(--lilac)" opacity=".9"/>`; });
-  for (let h = 2; h * 60 < END; h += 2) {
-    const tx = x(h * 60); if (tx < 14 || tx > W - 14) continue;
+  for (let h = 2; h * 60 - DL < END; h += 2) {
+    const tx = x(h * 60 - DL); if (tx < 14 || tx > W - 14) continue;
     o += `<rect x="${tx}" y="${base}" width="1" height="5" fill="var(--ink)"/><text x="${tx}" y="${H - 5}" font-size="11" text-anchor="middle" fill="var(--mute)" font-family="Inter Tight, sans-serif">${(8 + h) % 24} h</text>`;
   }
   const cx = x(st.m), bx = Math.max(24, Math.min(W - 24, cx));
@@ -293,9 +302,9 @@ function drawFrame() {
   const W0 = st.m - BEFORE, W1 = st.m + AFTER, span = W1 - W0;
   const px = m => ((m - W0) / span * 100);
   let g = '';
-  for (let t = Math.ceil(W0 / 30) * 30; t < W1; t += 30) {
+  for (let t = Math.ceil((W0 + DL) / 30) * 30 - DL; t < W1; t += 30) {
     if (t < 0 || t > END) continue;
-    const full = (480 + t) % 60 === 0;
+    const full = (480 + t + DL) % 60 === 0;
     g += `<span class="${full ? '' : 'h'}" style="left:${px(t).toFixed(2)}%"></span>` + (full ? `<b style="left:${px(t).toFixed(2)}%">${hm(t)}</b>` : '');
   }
   $('grid').innerHTML = g;
@@ -337,19 +346,9 @@ function lists() {
 /* ---------- en-tête de l'heure ---------- */
 function head() {
   $('big').textContent = hm(st.m);
-  const ch = DATA.chapters.find(c => st.m >= c.a && st.m < c.b) || DATA.chapters[DATA.chapters.length - 1];
-  $('chap').innerHTML = `Chapitre <b>${esc(ch.t)}</b> · ${hm(ch.a)} → ${hm(ch.b)}`;
-  const r = st.r || realNow(), md = $('mode');
-  md.className = 'mode ' + (st.follow ? r.mode : 'man');
-  $('modet').textContent = !st.follow ? 'Navigation libre' : r.mode === 'live' ? 'En direct' : 'Répétition à l’heure d’aujourd’hui';
   $('back').hidden = st.follow;
-  const n = $('note');
-  if (st.follow && r.mode === 'rep') {
-    n.hidden = false;
-    n.textContent = r.out
-      ? 'Il est entre ' + hm(END).replace(':00', ' h').replace(':', ' h ') + ' et 8 h : la journée n’a pas commencé. L’app reprendra l’heure à 8 h. ' + (r.days > 0 ? 'Jour J dans ' + r.days + ' jours.' : '')
-      : (r.days > 0 ? 'Jour J dans ' + r.days + ' jours. ' : '') + 'En attendant, l’app pose l’heure d’aujourd’hui sur le samedi. Le 5 décembre, elle suivra l’heure réelle.';
-  } else n.hidden = true;
+  $('dv').textContent = DL === 0 ? 'À l’heure' : (DL > 0 ? '+' : '−') + Math.abs(DL) + ' min';
+  $('dv').parentNode.classList.toggle('on', DL !== 0);
   $('jal').querySelectorAll('button').forEach(b => {
     const m = +b.dataset.m, i = JAL.findIndex(j => j[1] === m), nx = JAL[i + 1];
     const on = st.m >= m && (!nx || st.m < nx[1]);
@@ -357,6 +356,7 @@ function head() {
     b.setAttribute('aria-pressed', on);
   });
 }
+function drawJal() { $('jal').innerHTML = JAL.map(j => `<button data-m="${j[1]}">${j[0]}<span class="tab">${hm(j[1])}</span></button>`).join(''); }
 function render() { head(); drawScrub(); drawFrame(); lists(); }
 
 /* ---------- fiche ---------- */
@@ -403,7 +403,7 @@ function setView(ct) {
 }
 
 /* ---------- gestes ---------- */
-$('jal').innerHTML = JAL.map(j => `<button data-m="${j[1]}">${j[0]}<span class="tab">${hm(j[1])}</span></button>`).join('');
+drawJal();
 const scrub = $('scrub');
 const fromX = e => { const r = scrub.getBoundingClientRect(); return (e.clientX - r.left) / r.width * END; };
 scrub.addEventListener('pointerdown', e => { scrub.setPointerCapture(e.pointerId); st.drag = true; setM(Math.round(fromX(e) / 5) * 5, true); });
@@ -438,6 +438,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('.r')) openItem(e.target.dataset.open);
 });
 $('back').addEventListener('click', () => { st.follow = true; tick(); });
+function shift(d) {
+  DL += d;
+  try { localStorage.setItem('mariage-decalage', DL); } catch (e) {}
+  drawJal();
+  if (st.follow) tick(); else { st.m = Math.max(0, Math.min(END, st.m - d)); render(); }
+}
+$('dm').addEventListener('click', () => shift(-5));
+$('dp').addEventListener('click', () => shift(5));
 $('v-ct').addEventListener('click', () => setView(true));
 $('ct').addEventListener('click', e => { if (e.target.closest('#v-tl')) setView(false); });
 const ro = new ResizeObserver(() => drawScrub()); ro.observe(scrub);
