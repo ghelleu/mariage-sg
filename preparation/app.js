@@ -78,7 +78,7 @@ var cer = function (k) { return function () { return FIG.ceremonie(k); }; };
 var seg = function (n) { return function () { return FIG.crSegment(n); }; };
 
 var F = [
-  { id: 'T01', ch: 'T', t: 'Placer les tables en mode cérémonie', when: '10:00', dur: '1 h', ppl: '2–3',
+  { id: 'T01', ch: 'T', t: 'Placer les tables en mode cérémonie', when: 'Vendredi', dur: '1 h', ppl: '2–3',
     mat: [{ t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }],
     steps: [
       { t: 'Mettre les 8 tables dans l’Orangerie si elles n’y sont pas.' },
@@ -86,14 +86,14 @@ var F = [
     ],
     note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent. Samedi, les tables passent sous les numéros (B02).' },
 
-  { id: 'T02', ch: 'T', t: 'Poser les nappes', when: '11:00', dur: '30 min', ppl: '2', after: ['T01'],
+  { id: 'T02', ch: 'T', t: 'Poser les nappes', when: 'Vendredi', dur: '30 min', ppl: '2', after: ['T01'],
     mat: [{ t: '8 grandes nappes', s: 'Ø 3,05 m', img: P.nappe }],
     steps: [
       { t: 'Prendre les grandes nappes. Les petites sont pour les mange-debout.', v: [['Plan', FIG.planNappes]] },
       { t: 'Poser une nappe sur chaque table, bien centrée.', v: [['Iso', FIG.isoNappe]] }
     ] },
 
-  { id: 'T03', ch: 'T', t: 'Préparer les miroirs des centres de table', when: 'dès 10:00', dur: '1 h 30', ppl: '1',
+  { id: 'T03', ch: 'T', t: 'Préparer les miroirs des centres de table', when: 'Vendredi', dur: '1 h 30', ppl: '1',
     mat: [
       { t: '8 plateaux tournants', img: P.plateau }, { t: 'Piles AAA Duracell', s: '3 par plateau', img: P.piles },
       { t: '8 miroirs ronds', s: 'Ø 30 cm, fragiles', img: P.miroir }, { t: 'Patins feutre', s: '4 par miroir', img: P.patins },
@@ -109,7 +109,7 @@ var F = [
     ],
     note: 'Les miroirs sont fragiles. Les tenir par les bords et ne pas toucher la face brillante.' },
 
-  { id: 'T04', ch: 'T', t: 'Préparer les bougeoirs', when: 'dès 10:00', dur: '1 h', ppl: '1',
+  { id: 'T04', ch: 'T', t: 'Préparer les bougeoirs', when: 'Vendredi', dur: '1 h', ppl: '1',
     mat: [
       { t: 'Bougeoirs lot A', s: '3 tailles', img: P.bougeoirsA }, { t: 'Bougeoirs lot B', s: '3 tailles', img: P.bougeoirsB },
       { t: '48 bougies bordeaux', img: P.bougies }, { t: 'Couteau', i: 'couteau' }
@@ -121,7 +121,7 @@ var F = [
       { t: 'Faire 8 groupes de 6 bougeoirs, tous de tailles différentes : les 3 tailles du lot A et les 3 du lot B.', v: [['Élévation', FIG.groupe]] }
     ] },
 
-  { id: 'T05', ch: 'T', t: 'Préparer et poser la mousse', when: 'dès 11:30', dur: '2 h', ppl: '1', after: ['T02'],
+  { id: 'T05', ch: 'T', t: 'Préparer et poser la mousse', when: 'Vendredi', dur: '2 h', ppl: '1', after: ['T02'],
     mat: [{ t: 'Mousse végétale', i: 'mousse' }, { t: 'Ciseaux', i: 'ciseaux' }, { t: 'Petit aspirateur', i: 'aspirateur' }],
     steps: [
       { t: 'Nettoyer la mousse : enlever la terre, aspirer si besoin.' },
@@ -129,7 +129,7 @@ var F = [
       { t: 'Commencer par une seule table pour tester. Couper la mousse si besoin. Puis faire les 7 autres.' }
     ] },
 
-  { id: 'T06', ch: 'T', t: 'Cacher les centres de table sous les tables', when: 'après T03, T04', dur: '15 min', ppl: '1', after: ['T02', 'T03', 'T04'],
+  { id: 'T06', ch: 'T', t: 'Cacher les centres de table sous les tables', when: 'Vendredi', dur: '15 min', ppl: '1', after: ['T02', 'T03', 'T04'],
     mat: [{ t: 'Les 8 miroirs préparés', img: P.miroir }, { t: 'Les 8 plateaux tournants', img: P.plateau }, { t: 'Les 8 groupes de bougeoirs', img: P.bougeoirsA }],
     steps: [
       { t: 'Sous chaque table, au centre : un miroir avec ses vis, un plateau tournant, un groupe de 6 bougeoirs avec leurs bougies.', v: [['Élévation', FIG.t6Sous]] },
@@ -137,7 +137,7 @@ var F = [
     ],
     note: 'C’est une surprise. Les centres de table ne s’assemblent que samedi (B06).' },
 
-  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: '14:00', dur: '1 h', ppl: '2', who: 'Avec Guillaume',
+  { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: 'Vendredi', dur: '1 h', ppl: '2', who: 'Avec Guillaume',
     mat: [
       { t: '41 panneaux de grille', s: 'caisse « bibliothèque »', img: P.grille }, { t: '82 connecteurs', s: 'dans la même caisse', i: 'connecteur' },
       { t: '82 serflex blancs', img: P.serflexBlanc }, { t: 'Pince coupante', i: 'pince' }
@@ -150,7 +150,7 @@ var F = [
       { t: 'Laisser la structure au sol.' }
     ] },
 
-  { id: 'C02', ch: 'C', t: 'Habiller la couronne', when: '15:00', dur: '2 h', ppl: '2', after: ['C01'],
+  { id: 'C02', ch: 'C', t: 'Habiller la couronne', when: 'Vendredi', dur: '2 h', ppl: '2', after: ['C01'],
     mat: [
       { t: 'Grosses branches de sapin', i: 'sapin' }, { t: 'Serflex verts', img: P.serflexVert },
       { t: 'Lierre, houx, gui', s: 'petites branches', i: 'feuillage' }, { t: 'Boules et fleurs', i: 'boules' },
@@ -177,20 +177,20 @@ var F = [
       { t: 'Accrocher le mousqueton au palan : fiche C04.' }
     ] },
 
-  { id: 'D01', ch: 'D', t: 'Poser le tapis de la cérémonie', when: '14:00', dur: '15 min', ppl: '2', after: ['T01'],
+  { id: 'D01', ch: 'D', t: 'Poser le tapis de la cérémonie', when: 'Vendredi', dur: '15 min', ppl: '2', after: ['T01'],
     mat: [{ t: 'Le tapis', s: '2,90 × 3,60 m, apporté par G. et S.', i: 'tapis' }],
     steps: [
       { t: 'Dérouler le tapis contre le mur des fenêtres, devant les deux grandes portes. Le grand côté (3,60 m) le long du mur.', v: [['Plan', cer('tapis')]] }
     ] },
 
-  { id: 'D02', ch: 'D', t: 'Installer la banquette en rotin', when: '14:00', dur: '15 min', ppl: '2', after: ['D01'],
+  { id: 'D02', ch: 'D', t: 'Installer la banquette en rotin', when: 'Vendredi', dur: '15 min', ppl: '2', after: ['D01'],
     mat: [{ t: 'La banquette', s: 'dans le salon, celle-ci', img: 'img/banquette.jpg' }],
     steps: [
       { t: 'Aller chercher la banquette dans le salon : celle de la photo.' },
       { t: 'La poser sur le tapis, devant les grandes portes.', v: [['Plan', cer('banquette')]] }
     ] },
 
-  { id: 'D03', ch: 'D', t: 'Installer les 16 bancs', when: '14:00', dur: '1 h 30', ppl: '2',
+  { id: 'D03', ch: 'D', t: 'Installer les 16 bancs', when: 'Vendredi', dur: '1 h 30', ppl: '2',
     mat: [{ t: '16 bancs', s: 'dans la grange', i: 'banc' }, { t: '8 chaises pliantes en métal', s: 'si besoin', i: 'chaise' }],
     steps: [
       { t: 'Aller chercher les 16 bancs dans la grange. Les porter dans l’Orangerie, à deux.' },
@@ -198,7 +198,7 @@ var F = [
       { t: 'Si besoin, ajouter des chaises pliantes en métal. 8 au total.' }
     ] },
 
-  { id: 'D04', ch: 'D', t: 'Suspendre les numéros de table', when: '11:00', dur: '1 h', ppl: '2', after: ['T01'],
+  { id: 'D04', ch: 'D', t: 'Suspendre les numéros de table', when: 'Vendredi', dur: '1 h', ppl: '2', after: ['T01'],
     mat: [
       { t: 'Fil de nylon', img: P.nylon }, { t: 'Agrafeuse', img: P.agrafeuse }, { t: '8 médailles', s: 'numérotées', img: P.medailles },
       { t: 'Mètre laser', i: 'laser' }, { t: 'Mètre', i: 'metre' }, { t: 'Grand escabeau', i: 'escabeau' }, { t: 'Ciseaux', i: 'ciseaux' }
@@ -277,7 +277,7 @@ var F = [
     ],
     note: 'Emplacement du voilage : à confirmer avec Guillaume.' },
 
-  { id: 'S05', ch: 'S', t: 'Récupérer la sono chez Concept Son', when: 'Vendredi matin', dur: '', ppl: '',
+  { id: 'S05', ch: 'S', t: 'Récupérer la sono chez Concept Son', when: 'Vendredi', dur: '', ppl: '',
     mat: [{ t: 'Une voiture', i: 'voiture' }, { t: 'Un téléphone', s: 'pour filmer', i: 'telephone' }],
     steps: [
       { t: 'Aller chercher la sono chez Concept Son le matin.' },
@@ -305,7 +305,7 @@ var F = [
       { t: 'Si besoin, accompagner quelqu’un jusqu’à sa chambre.' }
     ] },
 
-  { id: 'R01', ch: 'R', t: 'Récupérer et ranger les courses', when: '10:00', dur: '1 h 30', ppl: '2',
+  { id: 'R01', ch: 'R', t: 'Récupérer et ranger les courses', when: 'Vendredi', dur: '1 h 30', ppl: '2',
     mat: [{ t: 'Une voiture', i: 'voiture' }, { t: 'Numéro de commande', i: 'ticket' }],
     steps: [
       { t: 'Aller au magasin et récupérer la commande : une dizaine de sacs.' },
@@ -353,8 +353,16 @@ var filter = 'all';
 function meta(f) { return [esc(f.when), f.ppl ? esc(f.ppl) + ' pers.' : '', esc(f.dur)].filter(Boolean).join(' — '); }
 function nDone() { return F.filter(function (f) { return status(f.id) === 'done'; }).length; }
 
+var MODEK = KEY + '-mode';
+var mode = (function () { try { return localStorage.getItem(MODEK) || 'list'; } catch (e) { return 'list'; } })();
+function topbar() {
+  return '<nav class="tog"><button data-m="list" aria-pressed="' + (mode === 'list') + '">Liste</button><button data-m="grid" aria-pressed="' + (mode === 'grid') + '">Grille</button><span class="ring">' + nDone() + '/' + F.length + '</span></nav>';
+}
 function renderList() {
-  var h = '<header class="head"><h1 class="title"><span class="u">Préparation</span><br><span class="u">Montplaisant</span></h1><span class="ring">' + nDone() + '/' + F.length + '</span></header>';
+  document.body.classList.toggle('gridmode', mode === 'grid');
+  if (mode === 'grid') { renderGrid(); return; }
+  var h = topbar();
+  h += '<header class="head"><h1 class="title"><span class="u">Préparation</span><br><span class="u">Montplaisant</span></h1></header>';
   h += '<p class="sub">Vendredi 4 et samedi 5 décembre. Prenez une tâche, suivez les étapes, validez.</p>';
   h += '<nav class="filters">';
   [['all', 'Toutes'], ['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Faites']].forEach(function (t) {
@@ -376,11 +384,37 @@ function renderList() {
   $('view').innerHTML = h;
   $('act').classList.add('hidden');
 }
+function renderGrid() {
+  var order = [];
+  CHAPS.forEach(function (c) { F.forEach(function (f) { if (f.ch === c.k) order.push(f); }); });
+  var h = topbar() + '<div class="grid" id="grid">';
+  order.forEach(function (f) {
+    var s = status(f.id);
+    h += '<button class="cell ' + s + '" data-go="' + f.id + '" aria-label="' + esc(f.t) + '">' + f.id + '</button>';
+  });
+  h += '</div>';
+  $('view').innerHTML = h;
+  $('act').classList.add('hidden');
+  fitGrid();
+}
+function fitGrid() {
+  var g = $('grid'); if (!g) return;
+  var n = g.children.length, W = g.clientWidth, H = window.innerHeight - g.getBoundingClientRect().top - 16;
+  var best = 1, bs = 0;
+  for (var c = 1; c <= n; c++) { var r = Math.ceil(n / c), sz = Math.min(W / c, H / r); if (sz > bs) { bs = sz; best = c; } }
+  var rows = Math.ceil(n / best);
+  g.style.gridTemplateColumns = 'repeat(' + best + ',1fr)';
+  g.style.gridTemplateRows = 'repeat(' + rows + ',1fr)';
+  g.style.height = H + 'px';
+  g.style.fontSize = Math.max(14, Math.min(34, Math.min(W / best, H / rows) * 0.3)) + 'px';
+}
+window.addEventListener('resize', function () { if (mode === 'grid' && !location.hash) fitGrid(); });
 
 function renderFiche(id) {
+  document.body.classList.remove('gridmode');
   var f = BY[id]; if (!f) { location.hash = ''; return; }
   var s = status(f.id), w = ST[f.id] && ST[f.id].who, chap = CHAPS.filter(function (c) { return c.k === f.ch; })[0];
-  var h = '<header class="head"><span class="code">' + f.id + ' — ' + chap.t +
+  var h = '<header class="head"><span class="code"><span class="cid">' + f.id + '</span>' + chap.t +
     (s === 'doing' ? ' <span class="pill doing">En cours' + (w ? ', ' + esc(w) : '') + '</span>' : s === 'done' ? ' <span class="pill done">Fait</span>' : '') +
     '</span><button class="ring" id="back" aria-label="Retour">←</button></header>';
   h += '<div class="fhead"><h1 class="ftitle"><span class="u">' + esc(f.t) + '</span></h1></div>';
@@ -388,7 +422,7 @@ function renderFiche(id) {
   if (f.who) h += '<div class="sec"><span>' + esc(f.who) + '</span></div>';
   if (f.after && f.after.length) {
     h += '<div class="sec"><span>D’abord</span><span>' + f.after.length + '</span></div><div class="items">';
-    f.after.forEach(function (d) { h += '<a class="dep" href="#/' + d + '"><span class="idx" style="padding:0">' + d + '</span><span class="t">' + esc(BY[d].t) + '</span><span class="st ' + status(d) + '"></span></a>'; });
+    f.after.forEach(function (d) { h += '<a class="dep" href="#/' + d + '"><span class="idx">' + d + '</span><span class="t">' + esc(BY[d].t) + '</span><span class="st ' + status(d) + '"></span></a>'; });
     h += '</div>';
   }
   if (f.mat.length) h += '<div class="sec"><span>Matériel</span><span>' + f.mat.length + '</span></div><div class="items">';
@@ -398,7 +432,7 @@ function renderFiche(id) {
   h += (f.mat.length ? '</div>' : '') + '<div class="sec"><span>Étapes</span><span>' + f.steps.length + '</span></div><div class="items">';
   var first = true;
   f.steps.forEach(function (st, i) {
-    h += '<div class="step"><div class="sh"><span class="idx">' + (i < 9 ? '0' : '') + (i + 1) + '</span><p>' + esc(st.t) + '</p></div>';
+    h += '<div class="step"><div class="sh"><span class="num">' + (i < 9 ? '0' : '') + (i + 1) + '</span><p>' + esc(st.t) + '</p></div>';
     (st.v || []).forEach(function (v) {
       h += '<div class="view"><div class="vcap"><span>' + esc(v[0]) + '</span>' + (first ? '<span>Doigt appuyé : loupe</span>' : '') + '</div><div class="fz">' + v[1]() + '</div></div>';
       first = false;
@@ -459,11 +493,12 @@ document.addEventListener('mousemove', function (e) {
 /* ---------- actions ---------- */
 var pending = null;
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-go],[data-f],[data-take],[data-done],[data-undo]');
+  var t = e.target.closest('[data-go],[data-f],[data-m],[data-take],[data-done],[data-undo]');
   if (!t) return;
   var d = t.dataset;
   if (d.go) { location.hash = '#/' + d.go; return; }
   if (d.f) { filter = d.f; render(); return; }
+  if (d.m) { mode = d.m; try { localStorage.setItem(MODEK, mode); } catch (e) {} render(); return; }
   if (d.take) { pending = d.take; $('dlgname').value = myName(); $('dlg').classList.add('on'); setTimeout(function () { $('dlgname').focus(); }, 60); return; }
   if (d.done) { setStatus(d.done, 'done'); return; }
   if (d.undo) { setStatus(d.undo, 'todo'); return; }

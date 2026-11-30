@@ -23,7 +23,7 @@ a{color:inherit;text-decoration:none}
 .u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* en-tête */
-.head{display:flex;justify-content:space-between;align-items:flex-start;padding:28px 16px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 16px 0}
 .title{font-size:46px;line-height:1.06;letter-spacing:-.02em;margin:0;font-weight:400}
 .ring{flex:none;min-width:34px;height:34px;border:1px solid var(--ink);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0 9px;margin-top:6px}
 .sub{padding:14px 16px 26px;font-size:15px;line-height:1.35;color:var(--mute);max-width:34ch}
@@ -105,6 +105,28 @@ a{color:inherit;text-decoration:none}
 .dlg-c .row2{display:flex;border-top:1px solid var(--line)}
 .dlg-c .row2 button{flex:1;padding:16px 0;font-size:18px}
 .dlg-c .row2 button+button{border-left:1px solid var(--line);text-align:right}
+/* codes de tâche */
+.idx{font-size:12px;font-weight:500;letter-spacing:.03em;background:var(--ink);color:var(--bg);padding:4px 0 3px;width:36px;text-align:center;align-self:start;margin-top:4px}
+.row{grid-template-columns:48px 1fr 26px}
+.dep{grid-template-columns:48px 1fr 26px}
+.dep .idx{margin-top:0}
+.sh{grid-template-columns:48px 1fr}
+.num{font-size:12px;padding-top:7px;letter-spacing:.02em}
+.code .cid{font-size:15px;font-weight:500;letter-spacing:.03em;background:var(--ink);color:var(--bg);padding:5px 10px 4px}
+
+/* bascule liste / grille */
+.tog{display:flex;align-items:center;gap:0;padding:14px 16px 0}
+.tog button{font-size:14px;padding:7px 14px 6px;border:1px solid var(--ink)}
+.tog button+button{border-left:0}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tog .ring{margin:0 0 0 auto}
+
+/* grille */
+body.gridmode{overflow:hidden;height:100dvh}
+.grid{display:grid;gap:4px;padding:14px 16px 0;box-sizing:border-box}
+.cell{background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:500;letter-spacing:.03em;text-align:center;position:relative}
+.cell.doing{box-shadow:inset 0 0 0 4px var(--lilac)}
+.cell.done{background:#C6C6C2;color:rgba(19,32,15,.45)}
 </style>
 </head>
 <body>
@@ -116,9 +138,9 @@ a{color:inherit;text-decoration:none}
   <input id="dlgname" autocomplete="given-name">
   <div class="row2"><button id="dlgno">Annuler</button><button id="dlgok">Je prends →</button></div>
 </div></div>
-<script src="draw.js?v=5"></script>
-<script src="figures.js?v=5"></script>
-<script src="figures2.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="draw.js?v=6"></script>
+<script src="figures.js?v=6"></script>
+<script src="figures2.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
