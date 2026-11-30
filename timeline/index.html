@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#E3E3E0">
+<title>Samedi · Montplaisant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  régie du jour J : calme, exact, lisible en marchant
+   IDEA   le conducteur du tableur recadré autour de l'heure, comme une capture qui avance toute seule
+   PICTURE la fenêtre de trois heures, le curseur lilas au tiers, les barres de chaque temps
+   COLOUR gris papier et encre de /preparation, une couleur par domaine, lilas pour le curseur
+   TYPE   Inter Tight 400/500, chiffres tabulaires · LAYOUT une colonne de 520 px, réglette collante */
+:root{color-scheme:light dark;
+  --bg:light-dark(#E3E3E0,#121810);--ink:light-dark(#13200F,#E3E3E0);
+  --mute:light-dark(rgba(19,32,15,.55),rgba(227,227,224,.55));--faint:light-dark(rgba(19,32,15,.1),rgba(227,227,224,.12));
+  --line:light-dark(rgba(19,32,15,.16),rgba(227,227,224,.16));
+  --lilac:#BBA6F2;--mint:#9ED493;
+  --c-inst:var(--ink);--c-presta:#86AEF0;--c-musique:#A48DE8;--c-food:#D9A441;--c-act:light-dark(#C2416A,#E58AA8);
+  --f:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--lilac);outline-offset:-2px}
+.wrap{max-width:520px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.tab{font-variant-numeric:tabular-nums}
+
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+.title{font-size:46px;line-height:1.04;letter-spacing:-.02em;margin:0;font-weight:400}
+.sub{padding:8px 16px 18px;font-size:15px;line-height:1.35;color:var(--mute)}
+.pill{flex:none;margin-top:8px;height:36px;padding:0 14px;border:1px solid var(--ink);border-radius:20px;font-size:15px;display:flex;align-items:center}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* réglette collante */
+.rail{position:sticky;top:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.scrub{position:relative;height:74px;margin:0 16px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.scrub svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jal{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 9px;border-top:1px solid var(--ink);scrollbar-width:none}
+.jal::-webkit-scrollbar{display:none}
+.jal button{flex:none;font-size:14px;padding:7px 12px 6px;border:1px solid var(--ink);border-radius:20px;white-space:nowrap;min-height:34px}
+.jal button span{color:var(--mute);margin-left:6px;font-size:12px}
+.jal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.jal button[aria-pressed=true] span{color:var(--bg);opacity:.6}
+
+/* l'heure */
+.clock{padding:14px 16px 12px}.ml{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}
+.big{font-size:clamp(56px,19vw,84px);line-height:.92;letter-spacing:-.035em}
+.mode{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.mode i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.mode.live i{background:#D9442A}
+@media (prefers-reduced-motion:no-preference){.mode.live i,.mode.rep i{animation:pulse 2s infinite}}
+@keyframes pulse{50%{opacity:.25}}
+.back{flex:none;height:34px;padding:0 12px;background:var(--lilac);color:#13200F;font-size:14px;display:flex;align-items:center;gap:8px}
+.big{margin-top:6px}
+.back[hidden]{display:none}
+.note{margin:0 16px 12px;font-size:13px;line-height:1.4;color:var(--mute)}
+
+/* la capture */
+.frame{position:relative;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.grid{position:absolute;inset:0;pointer-events:none}
+.grid span{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.grid span.h{border-left-color:var(--faint)}
+.grid b{position:absolute;top:6px;font-weight:400;font-size:11px;color:var(--mute);transform:translateX(4px)}
+.cur{position:absolute;top:0;bottom:0;width:2px;background:var(--lilac);pointer-events:none;z-index:0}
+.cur:before{content:"";position:absolute;top:0;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--lilac)}
+.rows{position:relative;z-index:1;padding:26px 0 8px}
+.r{position:relative;height:33px;cursor:pointer}
+.r .lb{position:absolute;top:1px;font-size:13.5px;line-height:1.2;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.r .br{position:absolute;top:20px;height:8px;border:1.5px solid var(--c);background:transparent}
+.r.on .lb{color:var(--ink)}
+.r.on .br{background:var(--c)}
+.r.past .lb{color:var(--mute);opacity:.6}
+.r.past .br{border-color:transparent;background:var(--c);opacity:.25}
+.r.pt .br{width:10px!important;height:10px;top:19px;margin-left:-5px;transform:rotate(45deg);background:var(--c);border-color:var(--c)}
+.r.pt.next .br{background:var(--bg)}
+.r.pt.past .br{opacity:.35}
+.txt{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 16px 16px;font-size:17px;line-height:1.42}
+.r .wh{color:var(--ink);font-weight:500;margin-right:6px}
+.r.on .lb .t{font-weight:500}
+.fempty{padding:34px 16px 30px;font-size:15px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px 0;font-size:12px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:7px}
+.hint{padding:6px 16px 0;font-size:12px;color:var(--mute)}
+
+/* listes */
+.sec{display:flex;justify-content:space-between;padding:26px 16px 8px;font-size:13px;color:var(--mute)}
+.list{border-bottom:1px solid var(--ink)}
+.it{display:grid;grid-template-columns:54px minmax(0,1fr) 12px;gap:0 12px;width:100%;padding:12px 16px 13px;border-top:1px solid var(--ink);align-items:start}
+.it .k{font-size:14px;padding:3px 0 2px;text-align:center;margin-top:2px}
+.it .k.on{background:var(--lilac);color:#13200F}
+.it b{display:block;font-weight:400;font-size:20px;line-height:1.15;letter-spacing:-.01em}
+.it small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.it small em{font-style:normal;color:var(--ink)}
+.it .dot{width:10px;height:10px;border-radius:50%;margin-top:9px}
+.prog{height:3px;background:var(--faint);margin-top:9px;position:relative}
+.prog span{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.flag{display:inline-block;font-size:12px;padding:2px 8px 1px;border-radius:20px;border:1px dashed var(--ink);color:var(--ink);margin-top:7px}
+.none{padding:14px 16px 16px;border-top:1px solid var(--ink);font-size:15px;color:var(--mute)}
+
+/* contacts */
+.ct{border-top:1px solid var(--ink);padding:14px 16px 16px}
+.ct small{font-size:13px;color:var(--mute)}
+.ct h3{font-size:23px;line-height:1.1;letter-spacing:-.015em;font-weight:400;margin:4px 0 2px}
+.ct p{margin:0;font-size:15px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.acts a{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid var(--ink);font-size:15px;text-decoration:none}
+.acts a.tel{background:var(--ink);color:var(--bg)}
+.foot{margin-top:26px;padding:18px 16px 10px;font-size:13px;line-height:1.45;color:var(--mute);border-top:1px solid var(--ink)}
+
+/* fiche d'un temps */
+.dlg{position:fixed;inset:0;z-index:30;background:rgba(19,32,15,.45);display:none;align-items:flex-end;justify-content:center}
+.dlg.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:88dvh;overflow-y:auto;border-top:1px solid var(--ink);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:no-preference){.dlg.on .sheet{animation:up .22s ease-out}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0;font-size:13px;color:var(--mute)}
+.x{min-width:44px;min-height:44px;text-align:right;font-size:15px;color:var(--ink)}
+.dt{font-size:32px;line-height:1.08;letter-spacing:-.02em;font-weight:400;margin:6px 16px;text-wrap:balance}
+.dtime{font-size:21px;margin:0 16px 16px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink)}
+.fact{padding:10px 16px 12px;border-bottom:1px solid var(--ink)}
+.fact:nth-child(even){border-left:1px solid var(--ink)}
+.fact small{display:block;font-size:12px;color:var(--mute)}
+.fact b{display:block;font-weight:400;font-size:18px;margin-top:3px;line-height:1.15}
+.lnks{border-bottom:1px solid var(--ink)}
+.lnk{display:grid;grid-template-columns:54px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--ink);font-size:17px;text-decoration:none;min-height:48px;width:100%}
+.lnk .tab{font-size:13px;line-height:1.3;color:var(--mute)}
+.code{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.03em;padding:3px 6px 2px;background:var(--faint)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1 class="title">Samedi</h1>
+    <button class="pill" id="v-ct" aria-pressed="false">Contacts</button>
+  </header>
+  <div class="sub">5 décembre 2026 · Château de Montplaisant</div>
+
+  <section id="tl">
+    <div class="rail">
+      <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Heure de la journée" aria-valuemin="0" aria-valuemax="1215"><svg id="ssvg"></svg></div>
+      <div class="jal" id="jal"></div>
+    </div>
+
+    <div class="clock">
+      <div class="ml"><div class="mode" id="mode"><i></i><span id="modet"></span></div><button class="back" id="back" hidden>Revenir à maintenant</button></div>
+      <div class="big tab" id="big">--:--</div>
+    </div>
+    <p class="note" id="note" hidden></p>
+
+    <div class="frame" id="frame" aria-label="Le déroulé autour de l’heure choisie">
+      <div class="grid" id="grid"></div>
+      <div class="rows" id="rows"></div>
+      <div class="cur" id="cur"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="hint">Glisser la réglette du haut ou la capture pour avancer dans la journée. Toucher une ligne pour le détail.</div>
+
+    <div class="sec"><span>En cours</span><span id="nl"></span></div>
+    <div class="list" id="live"></div>
+    <div class="sec"><span>Ensuite</span></div>
+    <div class="list" id="next"></div>
+  </section>
+
+  <section id="ct" hidden></section>
+
+  <div class="foot">
+    Sources : Google Sheet « Mariage - Data » (07_Déroulé, 03_Prestataires) et document « Déroulé du mariage » de Sissi et Guillaume, relevés le 30 novembre 2026.
+    Fiches des tâches : <a href="https://mariage-au-chateau.xyz/preparation/">page Préparation</a>.
+  </div>
+</main>
+
+<div class="dlg" id="dlg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const DATA = {"items":[{"id":"r51","t":"Matin avant le mariage","a":0,"b":360,"cat":"inst"},{"id":"r53","t":"Petit déjeuner","f":["R09"],"a":0,"b":120,"cat":"food"},{"id":"r54","t":"Maquillage","a":15,"b":390,"cat":"presta","n":"Maquillage et coiffure des invités\nVoir le planning détaillé"},{"id":"r55","t":"Coiffure","a":15,"b":390,"cat":"presta","n":"Maquillage et coiffure des invités\nVoir le planning détaillé"},{"id":"r58","t":"Guillaume Blot, photographe","who":"Photographe","flag":"Horaires à confirmer","a":60,"b":1020,"cat":"presta"},{"id":"r52","t":"Dernier préparatif","a":60,"b":360,"cat":"inst"},{"id":"r57","t":"Concept Son, livraison et installation du son","who":"Audio-visuelle","flag":"À confirmer","a":60,"b":240,"cat":"presta"},{"id":"r56","t":"Point avec Emna et accueil des prestataires","who":"Emna","a":180,"b":240,"cat":"presta"},{"id":"r61","t":"Installation et mise en place du traiteur - Salon","who":"Traiteur","a":270,"b":465,"cat":"presta"},{"id":"r60","t":"Installation et mise en place du traiteur - Orangerie","who":"Traiteur","a":270,"b":405,"cat":"presta"},{"id":"r62","t":"Arrivée et installation des prestataires","who":"Emna","a":270,"b":330,"cat":"presta"},{"id":"r63","t":"Has Been Players, arrivée et installation","who":"Live Band","flag":"À confirmer","a":300,"b":420,"cat":"presta"},{"id":"r64","t":"Table d'accueil à l'entrée","who":"Emna","a":330,"b":390,"cat":"inst"},{"id":"r59","t":"Séance photo des mariés","a":330,"b":370,"cat":"act"},{"id":"r65","t":"Accueil des invités, boisson chaude","f":["R10","R11"],"a":360,"b":405,"cat":"food","n":"Vin chaud"},{"id":"s02","t":"Rendez-vous au château","a":360,"b":360,"cat":"act"},{"id":"r66","t":"Essais micro","a":390,"b":405,"cat":"presta"},{"id":"s01","t":"Fin des préparatifs invités dernier délai","a":390,"b":390,"cat":"presta"},{"id":"r67","t":"Ouverture des portes","a":405,"b":420,"cat":"act","n":"Ouverture des portes et installation des invités"},{"id":"r68","t":"Placement des rangs","a":405,"b":420,"cat":"act"},{"id":"r69","t":"Cérémonie laïque","a":420,"b":480,"cat":"act"},{"id":"r70","t":"Installation Live Band Salon","who":"Live Band","a":420,"b":480,"cat":"presta"},{"id":"r71","t":"En attente / gestion traiteur","who":"Emna","a":420,"b":465,"cat":"presta"},{"id":"s03","t":"Accueil et entrée des mariés","a":420,"b":425,"cat":"act","n":"Les invités sont assis et installés. Camille et David se présentent comme officiants et invitent les invités à se lever. La musique démarre. Les enfants (Sienna, Adam, Alba, Louise et Valentin) ouvrent la marche en remontant l'allée suivis des mariés. La chanson est You and Me."},{"id":"s04","t":"Mot d'ouverture des officiants","a":425,"b":432,"cat":"act","n":"Les mariés s'installent sur le canapé et les invités se rassoient. Camille et David font une introduction à deux voix : l'histoire du couple, le sens de cette journée et quelques touches d'humour.\n\nDavid introduit ensuite le discours du premier couple parents."},{"id":"s05","t":"Discours Yves et Valérie","a":432,"b":435,"cat":"act","n":"3 à 5 minutes, soit une petite page."},{"id":"s06","t":"Carte blanche de David","a":435,"b":440,"cat":"act","n":"Une séquence libre, inattendue ou participative. Environ 5 minutes. Peut inclure d'autres copains. Camille reprend ensuite la main pour introduire le discours des parents de Sissi."},{"id":"s07","t":"Discours Evelyne et Wolf","a":440,"b":450,"cat":"act","n":"3 à 5 minutes chacun maximum."},{"id":"s08","t":"Carte blanche de Camille","a":450,"b":455,"cat":"act","n":"Une séquence libre, inattendue ou participative. Environ 5 minutes. Peut inclure d'autres copains."},{"id":"s09","t":"Interview et discours de Sébastien et Christophe","a":455,"b":465,"cat":"act","n":"Les officiants reprennent la main ensemble et invitent les témoins à se lever pour rejoindre les mariés.\nMini-interview resserrée : une ou deux questions maximum posées à chacun des témoins, par exemple « Êtes-vous prêts à les marier, et pourquoi ? »\nSuivi du discours de chacun des témoins (3 min maximum chacun)."},{"id":"r72","t":"Gestion du timing Live Band","a":465,"b":480,"cat":"musique"},{"id":"s10","t":"Arrivée d'Ozzy avec les alliances","a":465,"b":466,"cat":"act","n":"Les officiants annoncent que le moment de l'échange des vœux est arrivé. Ozzy arrive pour apporter les alliances."},{"id":"s11","t":"Échange des vœux","a":466,"b":480,"cat":"act","n":"Les mariés et les témoins se lèvent. Les mariés échangent leurs vœux et leurs alliances, puis les officiants font la déclaration symbolique.\nLe bisou ! Les invités peuvent lancer les pétales s'ils le souhaitent."},{"id":"r73","t":"Photo de groupe officielle","a":480,"b":495,"cat":"act","n":"Guillaume Blot"},{"id":"r74","t":"Vin d'honneur","a":495,"b":615,"cat":"food"},{"id":"r76","t":"Vin d'honneur - Apéro","a":495,"b":615,"cat":"food","n":"Arrivée dans les salons\nService de champagne et cocktail."},{"id":"r79","t":"Installation de l'orangerie pour le dîner","f":["B01","B02","B03","B04","B05","B06"],"who":"Emna","a":495,"b":615,"cat":"inst"},{"id":"r75","t":"1er set Live Band","a":495,"b":540,"cat":"musique","n":"Has Been Players — 1re partie\nJusqu'à Come and Get Your Love de Redbone."},{"id":"s12","t":"Sortie vers les salons","a":495,"b":495,"cat":"act","n":"À la fin de la photo, Camille ou David reprend le micro et introduit les Has Been Players, qui lancent le son avec Like a Prayer de Madonna. Les portes s'ouvrent et la musique retentit."},{"id":"r77","t":"Vin d'honneur - Traiteur","who":"Traiteur","a":510,"b":615,"cat":"food","n":"Pignol\nService au plateau, activités culinaires et buffets."},{"id":"s13","t":"Photocall","a":510,"b":540,"cat":"act","n":"Photocall, à tout moment entre 16h30 et 17h\n· Mariés + Ozzy\n· Mariés + parents\n· Mariés + frères et sœurs\n· Mariés + grands-parents\n· Mariés + témoins et officiants\nLe reste des photocalls se fait sur la base du volontariat (les couples, amis et famille qui veulent se faire prendre en photo sans les mariés)"},{"id":"r78","t":"Discours Amandine et Sarah","a":540,"b":555,"cat":"act","n":"Camille introduit le discours d’Amandine et Sarah.\nPuis en profite pour rappeler\nla cagnotte et le téléphone\nexpliquer le jeu des coffres"},{"id":"s14","t":"Shooting spécial","a":555,"b":615,"cat":"act","n":"Shooting spécial, à tout moment, entre 17h15 et 18h20\n· Sissi + friends (TBD)\n· Guillaume + friends (TBD)"},{"id":"r83","t":"Installation Live Band Orangerie","f":["S04"],"who":"Live Band","a":555,"b":600,"cat":"presta"},{"id":"r80","t":"Arrivée du Père Noël et des gift bags","flag":"À confirmer","a":555,"b":585,"cat":"act"},{"id":"r81","t":"2e set Live Band","a":555,"b":585,"cat":"musique","n":"Has Been Players — 2e partie\nLe set reprend avec Hit the road Jack."},{"id":"r84","t":"Installation table DJ","who":"DJ","a":570,"b":600,"cat":"presta"},{"id":"r82","t":"Playlist #1 de Ron","a":585,"b":615,"cat":"musique","n":"À la fin de la playlist, un des officiants explique qu'on doit se diriger dans la salle principale pour reconstituer les tables et désigner le gagnant."},{"id":"r85","t":"Balance de son","who":"Live Band","a":600,"b":615,"cat":"presta"},{"id":"r86","t":"Reconstitution des tables","who":"C. au C.","a":615,"b":645,"cat":"inst","n":"On apporte le magnum à la table des vainqueurs."},{"id":"s15","t":"Ouverture des portes de l'Orangerie","a":615,"b":615,"cat":"act"},{"id":"r87","t":"Discours Nina et surprise des enfants","a":650,"b":660,"cat":"act","n":"Surprise avec les enfants."},{"id":"r88","t":"Dîner","a":660,"b":790,"cat":"food","n":"Passage au dîner\nDébut de la playlist #2 de Ron."},{"id":"r89","t":"Playlist #2 de Ron","a":660,"b":790,"cat":"musique"},{"id":"r90","t":"Service de l'amuse-bouche","a":675,"b":685,"cat":"food"},{"id":"s16","t":"Débarrassage de l'amuse-bouche","a":695,"b":695,"cat":"food"},{"id":"r91","t":"Service du plat","a":705,"b":715,"cat":"food"},{"id":"r92","t":"Discours Anthony et Javier","a":730,"b":740,"cat":"act"},{"id":"r93","t":"Service fromage","a":740,"b":740,"cat":"food"},{"id":"r94","t":"Jeu","a":760,"b":760,"cat":"act"},{"id":"r95","t":"Marmite + Service dessert","a":780,"b":780,"cat":"food"},{"id":"r96","t":"Live band","a":790,"b":835,"cat":"musique"},{"id":"r98","t":"Surprise Sissi’s friends","a":835,"b":855,"cat":"act"},{"id":"r97","t":"Désinstallation Live band","a":835,"b":850,"cat":"presta"},{"id":"r99","t":"DJ set Ron","a":855,"b":1200,"cat":"musique"},{"id":"r100","t":"Navettes vers les hôtels","flag":"À confirmer","a":1095,"b":1200,"cat":"presta"},{"id":"r101","t":"Fin de soirée et derniers départs","a":1200,"b":1215,"cat":"act"}],"contacts":[["Traiteur","Maison Pignol","Leelou Fioc","info@pignol.fr","","8 place Bellecour, 69002 Lyon"],["Boulangerie du brunch","Maison Bouvard","","chocolatier.bouvard@gmail.com","04 74 22 28 25 / 04 74 30 29 32","25 avenue Maginot, 01000 Bourg-en-Bresse"],["DJ","Mr Ron, DJ","Thomas Thailliez","monsieur.ron@gmail.com","+33 6 18 60 71 50","Marseille"],["Musique live","Has Been Players, quatuor","Maxime","hasbeenplayers@gmail.com","06 10 46 68 39",""],["Image","Guillaume Blot, photographe","Guillaume Blot","heyguillaume@gmail.com","+33 6 95 36 97 64","Paris"],["Sonorisation et lumière","Concept Son","Sébastien Michel","s.michel@concept-son.fr","04 74 21 20 49 / 04 74 21 32 77","390 rue Lavoisier, 01960 Péronnas"],["Enfants","Analyn et Janine","Analyn","","0041 77 905 23 47","Genève"],["Maquillage","Manon Bonhomme","Manon","contact@manonmaquilleuse.com","06 07 46 10 80","Lyon"],["Coiffure","Julie Archier","Julie","archier.julie@gmail.com","06 67 45 02 95","Lyon"],["Transport","Navettes et taxis","Monsieur JOLY","","06 59 23 76 42","Bourg-en-Bresse"]]};
+const IT = DATA.items, CT = DATA.contacts;
+const DOM = {inst:'Installation', presta:'Prestataire', musique:'Musique', food:'Dîner / vin d’honneur', act:'Activité / discours'};
+IT.forEach(x => { x.dom = x.cat; x.pt = x.a === x.b; });
+const FICHES = new Set('T01 T02 T03 T04 T05 T06 C01 C02 C03 D01 D02 D03 D04 D05 D07 D18 D09 D20 D10 D11 D12 D13 S05 S01 A01 A02 R01 B02 B06'.split(' '));
+const PREP = 'https://mariage-au-chateau.xyz/preparation/#/';
+/* minutes depuis samedi 8:00 */
+IT.forEach((x, i) => { x.o = i; });
+const END = Math.max(...IT.map(x => x.b));            /* 04:15 */
+const BEFORE = 60, AFTER = 120;                       /* fenêtre de la capture */
+const JAL = [['Préparatifs', 0], ['Accueil', 360], ['Cérémonie laïque', 420], ['Vin d’honneur', 495], ['Le jeu des coffres', 615], ['Dîner & soirée', 660]];
+const byId = Object.fromEntries(IT.map(x => [x.id, x]));
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const hm = m => { const t = Math.round(480 + m); return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60); };
+const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + pad(r) : '') : r + ' min'; };
+const $ = id => document.getElementById(id);
+
+/* ---------- l'heure suivie ---------- */
+const DAY = new Date(2026, 11, 5, 8, 0);
+function realNow() {
+  const d = new Date(), ms = d - DAY;
+  if (ms >= 0 && ms <= END * 6e4) return { m: ms / 6e4, mode: 'live' };
+  /* hors du jour J : l'heure d'aujourd'hui posée sur le samedi */
+  const tod = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+  let m = tod >= 480 ? tod - 480 : tod + 960;
+  const out = m > END;
+  return { m: out ? 0 : m, mode: 'rep', out, days: Math.ceil((new Date(2026, 11, 5) - new Date(d.toDateString())) / 864e5) };
+}
+const st = { m: 0, follow: true, drag: false };
+
+function setM(m, user) {
+  st.m = Math.max(0, Math.min(END, m));
+  if (user) st.follow = false;
+  render();
+}
+function tick() { if (st.follow) { const r = realNow(); st.m = r.m; st.r = r; render(); } }
+
+/* ---------- réglette ---------- */
+function drawScrub() {
+  const svg = $('ssvg'), W = svg.clientWidth || 340, H = svg.clientHeight || 74;
+  const n = END / 15, bw = W / n, base = H - 22, top = 22;
+  const c = [];
+  for (let s = 0; s < n; s++) c.push(IT.filter(x => !x.pt && x.a < (s + 1) * 15 && x.b > s * 15).length);
+  const max = Math.max(...c), x = m => m / END * W;
+  let o = `<rect x="${x(st.m - BEFORE).toFixed(1)}" y="${top - 4}" width="${x(BEFORE + AFTER).toFixed(1)}" height="${base - top + 4}" fill="var(--faint)"/>`;
+  o += c.map((v, i) => `<rect x="${(i * bw + .4).toFixed(1)}" y="${(base - v / max * (base - top)).toFixed(1)}" width="${Math.max(1, bw - .8).toFixed(1)}" height="${(v / max * (base - top)).toFixed(1)}" fill="${(i + 1) * 15 <= st.m ? 'var(--mute)' : 'var(--ink)'}"/>`).join('');
+  o += `<rect x="0" y="${base}" width="${W}" height="1" fill="var(--ink)"/>`;
+  for (let h = 2; h * 60 < END; h += 2) {
+    const tx = x(h * 60); if (tx < 14 || tx > W - 14) continue;
+    o += `<rect x="${tx}" y="${base}" width="1" height="5" fill="var(--ink)"/><text x="${tx}" y="${H - 5}" font-size="11" text-anchor="middle" fill="var(--mute)" font-family="Inter Tight, sans-serif">${(8 + h) % 24} h</text>`;
+  }
+  const cx = x(st.m), bx = Math.max(24, Math.min(W - 24, cx));
+  o += `<rect x="${(cx - 1).toFixed(1)}" y="${top - 4}" width="2" height="${base - top + 9}" fill="var(--lilac)"/>`;
+  o += `<rect x="${(bx - 24).toFixed(1)}" y="1" width="48" height="18" rx="9" fill="var(--lilac)"/><text x="${bx.toFixed(1)}" y="14" font-size="12" text-anchor="middle" fill="#13200F" font-family="Inter Tight, sans-serif" style="font-variant-numeric:tabular-nums">${hm(st.m)}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = o;
+  $('scrub').setAttribute('aria-valuenow', Math.round(st.m)); $('scrub').setAttribute('aria-valuetext', hm(st.m));
+}
+
+/* ---------- capture ---------- */
+const showWho = x => x.who && !x.t.toLowerCase().includes(x.who.toLowerCase());
+function drawFrame() {
+  const W0 = st.m - BEFORE, W1 = st.m + AFTER, span = W1 - W0;
+  const px = m => ((m - W0) / span * 100);
+  let g = '';
+  for (let t = Math.ceil(W0 / 30) * 30; t < W1; t += 30) {
+    if (t < 0 || t > END) continue;
+    const full = (480 + t) % 60 === 0;
+    g += `<span class="${full ? '' : 'h'}" style="left:${px(t).toFixed(2)}%"></span>` + (full ? `<b style="left:${px(t).toFixed(2)}%">${hm(t)}</b>` : '');
+  }
+  $('grid').innerHTML = g;
+  $('cur').style.left = `calc(${px(st.m).toFixed(2)}% - 1px)`;
+  const l = IT.filter(x => x.pt ? (x.a >= W0 && x.a <= W1) : (x.a < W1 && x.b > W0)).sort((p, q) => p.a - q.a || (q.b - q.a) - (p.b - p.a) || p.o - q.o);
+  if (!l.length) { $('rows').innerHTML = '<div class="fempty">Rien de prévu dans ces trois heures.</div>'; $('legend').innerHTML = ''; return; }
+  $('rows').innerHTML = l.map(x => {
+    const s = st.m >= x.b ? 'past' : st.m >= x.a ? 'on' : 'next';
+    const L = Math.max(0, px(x.a)), R = Math.min(100, px(x.b));
+    const right = L > 52;
+    const lbStyle = right ? `right:${Math.max(0, 100 - R).toFixed(2)}%;text-align:right` : `left:calc(${L.toFixed(2)}% + ${L > 0 ? 0 : 8}px)`;
+    return `<div class="r ${s}${x.pt ? ' pt' : ''}" data-open="${x.id}" tabindex="0" role="button" style="--c:var(--c-${x.dom})">
+      <span class="lb" style="${lbStyle}">${showWho(x) ? `<span class="wh">${esc(x.who)}</span>` : ''}<span class="t">${esc(x.t)}</span></span>
+      <span class="br" style="left:${L.toFixed(2)}%;width:${x.pt ? 0 : Math.max(.8, R - L).toFixed(2)}%"></span></div>`;
+  }).join('');
+  const doms = [...new Set(l.map(x => x.dom))];
+  $('legend').innerHTML = doms.map(d => `<span><i style="background:var(--c-${d})"></i>${DOM[d]}</span>`).join('');
+}
+
+/* ---------- listes ---------- */
+function rel(m) { return dur(Math.max(1, m)); }
+function lists() {
+  const L = IT.filter(x => x.a <= st.m && st.m < x.b).sort((p, q) => p.b - q.b || p.o - q.o);
+  const N = IT.filter(x => x.a > st.m).sort((p, q) => p.a - q.a || p.o - q.o).slice(0, 5);
+  $('nl').textContent = L.length ? L.length + ' en parallèle' : '';
+  $('live').innerHTML = L.length ? L.map(x => `<button class="it" data-open="${x.id}"><span class="k on tab">${hm(x.a)}</span>
+      <span><b>${esc(x.t)}</b><small>fin ${hm(x.b)} · encore ${rel(x.b - st.m)}${showWho(x) ? ` · <em>${esc(x.who)}</em>` : ''}</small>${x.flag ? `<span class="flag">${esc(x.flag)}</span>` : ''}
+      <span class="prog" style="display:block"><span style="width:${((st.m - x.a) / (x.b - x.a) * 100).toFixed(1)}%"></span></span></span>
+      <span class="dot" style="background:var(--c-${x.dom})"></span></button>`).join('')
+    : '<div class="none">Rien en cours à cette heure.</div>';
+  $('next').innerHTML = N.length ? N.map(x => `<button class="it" data-open="${x.id}"><span class="k tab">${hm(x.a)}</span>
+      <span><b>${esc(x.t)}</b><small>dans ${rel(x.a - st.m)}${x.pt ? '' : ' · ' + dur(x.b - x.a)}${showWho(x) ? ` · <em>${esc(x.who)}</em>` : ''}</small>${x.flag ? `<span class="flag">${esc(x.flag)}</span>` : ''}</span>
+      <span class="dot" style="background:var(--c-${x.dom})"></span></button>`).join('')
+    : '<div class="none">Fin de la journée.</div>';
+}
+
+/* ---------- en-tête de l'heure ---------- */
+function head() {
+  $('big').textContent = hm(st.m);
+  const r = st.r || realNow(), md = $('mode');
+  md.className = 'mode ' + (st.follow ? r.mode : 'man');
+  $('modet').textContent = !st.follow ? 'Navigation libre' : r.mode === 'live' ? 'En direct' : 'Répétition à l’heure d’aujourd’hui';
+  $('back').hidden = st.follow;
+  const n = $('note');
+  if (st.follow && r.mode === 'rep') {
+    n.hidden = false;
+    n.textContent = r.out
+      ? 'Il est entre 4 h 15 et 8 h : la journée n’a pas commencé. L’app reprendra l’heure à 8 h. ' + (r.days > 0 ? 'Jour J dans ' + r.days + ' jours.' : '')
+      : (r.days > 0 ? 'Jour J dans ' + r.days + ' jours. ' : '') + 'En attendant, l’app pose l’heure d’aujourd’hui sur le samedi. Le 5 décembre, elle suivra l’heure réelle.';
+  } else n.hidden = true;
+  $('jal').querySelectorAll('button').forEach(b => {
+    const m = +b.dataset.m, i = JAL.findIndex(j => j[1] === m), nx = JAL[i + 1];
+    const on = st.m >= m && (!nx || st.m < nx[1]);
+    if (on && b.getAttribute('aria-pressed') !== 'true') { const J = $('jal'); J.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); }
+    b.setAttribute('aria-pressed', on);
+  });
+}
+function render() { head(); drawScrub(); drawFrame(); lists(); }
+
+/* ---------- fiche ---------- */
+function openItem(id) {
+  const x = byId[id];
+  const over = IT.filter(y => y !== x && (x.pt ? (y.pt ? y.a === x.a : y.a <= x.a && x.a < y.b) : (y.pt ? x.a <= y.a && y.a < x.b : y.a < x.b && x.a < y.b))).sort((p, q) => p.a - q.a || p.o - q.o);
+  const facts = x.pt ? [['Heure', hm(x.a)], ['Catégorie', DOM[x.dom]]] : [['Début', hm(x.a)], ['Fin', hm(x.b)], ['Durée', dur(x.b - x.a)], ['Catégorie', DOM[x.dom]]];
+  if (x.who) facts.push(['Qui', x.who]);
+  if (x.flag) facts.push(['À vérifier', x.flag]);
+  if (facts.length % 2) facts.push(['', '']);
+  const f = x.f || [];
+  $('sheet').innerHTML = `<div class="sh"><span>Samedi 5</span><button class="x" data-close>Fermer</button></div>
+    <h2 class="dt">${esc(x.t)}</h2><div class="dtime tab">${x.pt ? hm(x.a) : hm(x.a) + ' → ' + hm(x.b)}</div>
+    ${x.n ? `<div class="sec"><span>Déroulé de Sissi</span></div><div class="txt">${esc(x.n).replace(/\n/g, '<br>')}</div>` : ''}
+    <div class="facts">${facts.map(z => `<div class="fact"><small>${esc(z[0])}</small><b>${esc(z[1])}</b></div>`).join('')}</div>
+    ${f.length ? `<div class="sec"><span>Fiches de préparation</span></div><div class="lnks">${f.map(c => FICHES.has(c)
+      ? `<a class="lnk" href="${PREP}${c}"><span class="code">${c}</span><span>Ouvrir la fiche</span><span>→</span></a>`
+      : `<div class="lnk"><span class="code">${c}</span><span>Fiche pas encore en ligne</span><span></span></div>`).join('')}</div>` : ''}
+    <div class="sec"><span>En même temps</span><span>${over.length}</span></div>
+    <div class="lnks">${over.map(y => `<button class="lnk" data-open="${y.id}"><span class="tab">${hm(y.a)}${y.pt ? '' : '<br>' + hm(y.b)}</span><span>${esc(y.t)}</span><span>→</span></button>`).join('')}</div>
+    <div style="padding:16px"><button class="back" data-goto="${x.a}" style="width:100%;justify-content:center">Placer la capture à ${hm(x.a)}</button></div>`;
+  $('dlg').classList.add('on'); $('sheet').scrollTop = 0;
+}
+function close() { $('dlg').classList.remove('on'); }
+
+/* ---------- contacts ---------- */
+function tels(s) {
+  return s.split('/').map(p => p.trim()).filter(Boolean).map(p => {
+    let d = p.replace(/[^\d+]/g, '');
+    if (d.startsWith('00')) d = '+' + d.slice(2); else if (d.startsWith('0')) d = '+33' + d.slice(1);
+    return `<a class="tel" href="tel:${d}">Appeler · <span class="tab">${esc(p)}</span></a>`;
+  }).join('');
+}
+function renderContacts() {
+  $('ct').innerHTML = CT.map(c => `<div class="ct"><small>${esc(c[0])}</small><h3>${esc(c[1])}</h3>
+    <p>${[c[2], c[5]].filter(Boolean).map(esc).join(' · ')}</p>
+    <div class="acts">${c[4] ? tels(c[4]) : ''}${c[3] ? `<a href="mailto:${esc(c[3])}">${esc(c[3])}</a>` : ''}</div></div>`).join('');
+}
+function setView(ct) {
+  $('tl').hidden = ct; $('ct').hidden = !ct; $('v-ct').setAttribute('aria-pressed', ct);
+  history.replaceState(null, '', ct ? '#contacts' : location.pathname + location.search);
+  if (ct) renderContacts(); else render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- gestes ---------- */
+$('jal').innerHTML = JAL.map(j => `<button data-m="${j[1]}">${j[0]}<span class="tab">${hm(j[1])}</span></button>`).join('');
+const scrub = $('scrub');
+const fromX = e => { const r = scrub.getBoundingClientRect(); return (e.clientX - r.left) / r.width * END; };
+scrub.addEventListener('pointerdown', e => { scrub.setPointerCapture(e.pointerId); st.drag = true; setM(Math.round(fromX(e) / 5) * 5, true); });
+scrub.addEventListener('pointermove', e => { if (st.drag) setM(Math.round(fromX(e) / 5) * 5, true); });
+scrub.addEventListener('pointerup', () => { st.drag = false; });
+scrub.addEventListener('pointercancel', () => { st.drag = false; });
+scrub.addEventListener('keydown', e => {
+  const d = { ArrowLeft: -15, ArrowRight: 15, PageDown: -60, PageUp: 60 }[e.key];
+  if (d) { e.preventDefault(); setM(Math.round((st.m + d) / 15) * 15, true); }
+});
+/* glisser la capture elle-même */
+const fr = $('frame'); let pan = null;
+fr.addEventListener('pointerdown', e => { pan = { x: e.clientX, y: e.clientY, m: st.m, on: false, id: e.pointerId }; });
+fr.addEventListener('pointermove', e => {
+  if (!pan) return;
+  const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!pan.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { pan.on = true; fr.setPointerCapture(pan.id); }
+  if (pan.on) setM(Math.round((pan.m - dx / fr.clientWidth * (BEFORE + AFTER)) / 5) * 5, true);
+});
+const endPan = () => { if (pan && pan.on) { pan.moved = true; setTimeout(() => { pan = null; }, 0); } else pan = null; };
+fr.addEventListener('pointerup', endPan); fr.addEventListener('pointercancel', () => { pan = null; });
+
+document.addEventListener('click', e => {
+  if (pan && pan.moved) return;
+  if (e.target.closest('[data-close]') || e.target === $('dlg')) { close(); return; }
+  const g = e.target.closest('[data-goto]'); if (g) { close(); setM(+g.dataset.goto, true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const o = e.target.closest('[data-open]'); if (o) { openItem(o.dataset.open); return; }
+  const j = e.target.closest('[data-m]'); if (j) { setM(+j.dataset.m, true); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') close();
+  if (e.key === 'Enter' && e.target.matches('.r')) openItem(e.target.dataset.open);
+});
+$('back').addEventListener('click', () => { st.follow = true; tick(); });
+$('v-ct').addEventListener('click', () => setView($('ct').hidden));
+const ro = new ResizeObserver(() => drawScrub()); ro.observe(scrub);
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+st.r = realNow(); st.m = st.r.m; render();
+if (location.hash === '#contacts') setView(true);
+}
+</script>
+</body>
+</html>
