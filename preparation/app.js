@@ -242,6 +242,12 @@ var F = [
       { t: 'Coller chaque carton sur la porte de sa chambre.' }
     ] },
 
+  { id: 'D16', ch: 'D', t: 'Attacher les étiquettes et les pampilles sur les clés', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: '60 vieilles clés' }, { t: 'Les petites étiquettes' }, { t: 'Les pampilles' }],
+    steps: [
+      { t: 'Sur chacune des 60 vieilles clés, attacher une petite étiquette et une pampille.' }
+    ] },
+
   { id: 'D18', ch: 'D', t: 'Joindre les prénoms aux menus', when: 'Vendredi', dur: '', ppl: '',
     mat: [{ t: 'Les menus', s: '10 × 21 cm', i: 'carton' }, { t: 'Les cartons des prénoms', s: '6,4 × 4 cm', i: 'carton' }, { t: 'Trombones', i: 'trombone' }],
     steps: [
@@ -399,6 +405,21 @@ var F = [
     steps: [
       { t: 'Confirmer leur heure de venue au château' },
       { t: 'Désigner qui les accueille et qui fait le tour avec eux (je suggère Guillaume avec Ron sur le son et Sissi avec Guillaume sur les photos)' }
+    ] },
+
+  { id: 'R20', ch: 'R', t: 'Récupérer les plateaux de charcuterie', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Une voiture', i: 'voiture' }],
+    steps: [
+      { t: 'Aller chercher les plateaux de charcuterie.' },
+      { t: 'Les ramener au château.' }
+    ],
+    note: 'Lieu et horaire : à confirmer avec Guillaume.' },
+
+  { id: 'R21', ch: 'R', t: 'Remplir les fioles de calva', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Une cinquantaine de petites fioles' }, { t: 'Le calva' }],
+    steps: [
+      { t: 'Remplir chaque fiole de calva.' },
+      { t: 'Les garder de côté, toutes ensemble.' }
     ] },
 
   { id: 'E01', ch: 'E', t: 'Répétition de la cérémonie', when: 'Vendredi', dur: '', ppl: '',
