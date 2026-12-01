@@ -196,102 +196,171 @@ function t6Sous() {
 }
 
 /* ---------- D05 : panneaux muraux (élévation) ---------- */
+function wide(svgStr, w) { return '<div class="wide">' + svgStr.replace('<svg ', '<svg style="width:' + w + 'px;max-width:none" ') + '</div>'; }
 function d5Elev() {
-  var k = 16.5, x0 = 15, fl = 120, s = '', H = D.hatch(C.ink);
+  var k = 37, x0 = 44, fl = 210, s = '', H = D.hatch(C.ink), Wd = x0 + 18.8 * k + 30;
   var X = function (m) { return x0 + m * k; }, Y = function (m) { return fl - m * k; };
-  s += rc(x0, fl, 18.8 * k, 5, { f: H.url });
-  s += ln(x0, Y(3.95), X(18.8), Y(3.95), { w: W, d: '6 3' });
-  var pos = 1.10, xs = [];
-  for (var i = 0; i < 4; i++) { xs.push(pos); pos += 2; }
-  pos = 1.10 + 7 + 0.8 + 1.2 + 0.8;
-  for (i = 0; i < 4; i++) { xs.push(pos); pos += 2; }
-  xs.forEach(function (m) { s += rc(X(m), Y(2.6), k, 1.4 * k, { f: C.accT, c: C.acc }); });
+  s += rc(x0, fl, 18.8 * k, 6, { f: H.url });
+  s += ln(x0, Y(3.95), X(18.8), Y(3.95), { w: W });
+  s += tx(X(18.8), Y(3.95) - 6, 'Bandeau', { a: 'end', size: 8 });
+  var xs = [1.1, 3.1, 5.1, 7.1, 10.9, 12.9, 14.9, 16.9];
+  xs.forEach(function (m) {
+    s += rc(X(m), Y(2.6), k, 1.4 * k, { f: C.accT, c: C.acc });
+    s += pl([[X(m), Y(3.95)], [X(m) + 6, Y(2.6)]], { w: WT }) + pl([[X(m + 1), Y(3.95)], [X(m + 1) - 6, Y(2.6)]], { w: WT });
+  });
   // porte
-  s += rc(X(8.9), Y(2.4), 1.2 * k, 2.4 * k, { f: C.white }) + ln(X(9.5), Y(2.4), X(9.5), fl, { w: WT });
-  s += tx(X(9.5), Y(2.4) - 4, 'porte', { a: 'middle', size: 7 });
-  s += chain([[X(0), fl], [X(1.1), fl], [X(8.1), fl], [X(10.9), fl], [X(17.9), fl], [X(18.8), fl]], ['1,10', '4 panneaux', 'détail', '4 panneaux', '0,90'], 22);
-  s += loupe(X(9.5), Y(1.4), 30, 'A');
-  s += dim(X(0), fl + 46, X(18.8), fl + 46, '18,80', 0, { noExt: true });
-  s += lead(X(0.5), Y(3.95), 40, 16, 'Bandeau', {});
-  s += lead(X(1.6), Y(2.0), 120, 16, 'Panneau 1,00 × 1,40', { c: C.acc, wt: 700 });
-  return svg(340, 186, s, H.def);
+  s += rc(X(8.9), Y(2.4), 1.2 * k, 2.4 * k, { f: C.white });
+  s += tx(X(9.5), Y(1.2) + 3, 'Porte', { a: 'middle', size: 8 });
+  // cotes horizontales, toutes au sol
+  var pts = [0, 1.1, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1, 8.1, 8.9, 10.1, 10.9, 11.9, 12.9, 13.9, 14.9, 15.9, 16.9, 17.9, 18.8];
+  var lab = ['1,10', '1,00', '1,00', '1,00', '1,00', '1,00', '1,00', '1,00', '0,80', '1,20', '0,80', '1,00', '1,00', '1,00', '1,00', '1,00', '1,00', '1,00', '0,90'];
+  s += chain(pts.map(function (m) { return [X(m), fl]; }), lab, 24);
+  s += dim(X(0), fl, X(18.8), fl, '18,80', 50);
+  // cotes verticales, sur le premier panneau
+  s += chain([[X(0) - 10, fl], [X(0) - 10, Y(1.2)], [X(0) - 10, Y(2.6)], [X(0) - 10, Y(3.95)]], ['1,20', '1,40', '1,35'], 0);
+  [1.2, 2.6].forEach(function (m) { s += ln(X(0) - 10, Y(m), X(1.1), Y(m), { c: C.dim, w: WT, d: '1 3' }); });
+  s += tx(X(0), fl + 82, 'Mur côté maison, vu depuis la salle. Cotes en mètres.', { size: 8 });
+  return wide(svg(Wd, 300, s, H.def), Wd);
 }
-function d5Detail() {
-  var k = 48, x0 = 110, fl = 236, s = '', H = D.hatch(C.ink);
-  var Y = function (m) { return fl - m * k; };
-  s += rc(20, fl, 300, 7, { f: H.url });
-  s += ln(20, Y(3.95), 320, Y(3.95), { w: W, d: '6 3' }) + tx(318, Y(3.95) - 5, 'Bandeau', { a: 'end', size: 7.5 });
-  s += rc(x0, Y(2.6), 1.0 * k, 1.4 * k, { f: C.accT, c: C.acc });
-  s += chain([[x0 + k, fl], [x0 + k, Y(1.2)], [x0 + k, Y(2.6)], [x0 + k, Y(3.95)]], ['1,20', '1,40', '1,35'], 40);
-  s += dim(x0, Y(1.2), x0 + k, Y(1.2), '1,00', 14);
-  s += dim(60, fl, 60, Y(3.95), '3,95', 0, { noExt: true });
-  return svg(340, 256, s, H.def);
-}
-
-function d5Porte() {
-  var k = 34, x0 = 18, fl = 190, s = '', H = D.hatch(C.ink);
-  var X = function (m) { return x0 + (m - 6.1) * k; }, Y = function (m) { return fl - m * k; };
-  s += rc(8, fl, 324, 6, { f: H.url });
-  [6.1, 10.9].forEach(function (m) { s += rc(X(m), Y(2.6), k, 1.4 * k, { f: C.accT, c: C.acc }); });
-  s += rc(X(8.9), Y(2.4), 1.2 * k, 2.4 * k, { f: C.white }) + ln(X(9.5), Y(2.4), X(9.5), fl, { w: WT });
-  s += tx(X(9.5), Y(2.4) - 6, 'Porte', { a: 'middle', size: 8 });
-  s += chain([[X(7.1), fl], [X(8.1), fl], [X(8.9), fl], [X(10.1), fl], [X(10.9), fl], [X(11.9), fl]], ['1,00', '0,80', '1,20', '0,80', '1,00'], 20);
-  s += dim(X(6.1), Y(2.6), X(7.1), Y(2.6), '1,00', -12);
-  return svg(340, 226, s, H.def);
+function d5Fix() {
+  var s = '', H = D.hatch(C.ink), ce = 40, xa = 120, xb = 220, top = 170, bot = 310;
+  s += rc(20, ce - 10, 300, 10, { f: H.url }) + tx(318, ce - 16, 'Plafond', { a: 'end', size: 8 });
+  // fil : un arceau entre 2 agrafes à 1 m
+  s += pa('M' + xa + ' ' + ce + ' L' + (xa + 10) + ' ' + top + ' L' + (xb - 10) + ' ' + top + ' L' + xb + ' ' + ce, { w: WT });
+  [xa, xb].forEach(function (x) { s += rc(x - 4, ce - 1, 8, 3, { f: C.ink }); });
+  s += dim(xa, ce, xb, ce, '1,00', 16);
+  // panneau posé sur l'arceau
+  s += rc(xa, top, xb - xa, bot - top, { f: C.accT, c: C.acc });
+  // pincer le milieu
+  var mx = (xa + xb) / 2;
+  s += pa('M' + (mx - 7) + ' ' + (top - 12) + ' l7 10 l7 -10', { c: C.acc, w: 1.6 });
+  s += lead(mx + 7, top - 10, 250, top - 40, 'Pincer le milieu du fil', { c: C.acc, wt: 700 });
+  s += tx(336, top - 26, 'pour régler la hauteur', { a: 'end', size: 7.5, c: C.acc });
+  s += lead(xa + 4, 110, 40, 100, 'Fil de nylon, 8 m', {});
+  s += lead(xb, ce, 260, 76, '2 agrafes', { wt: 700 });
+  s += tx(mx, bot - 60, 'Panneau', { a: 'middle', size: 8 });
+  return svg(340, 330, s, H.def);
 }
 /* ---------- D11 : néons accrochés aux appliques ---------- */
+function tube(x, ytop, h) {
+  // tube Astera vertical, avec son pied en trépied en bas
+  var s = rc(x - 4, ytop, 8, h, { f: C.accT, c: C.ink, r: 3 });
+  var yb = ytop + h;
+  s += ln(x, yb, x - 15, yb + 14, { w: W }) + ln(x, yb, x + 15, yb + 14, { w: W }) + ln(x, yb, x, yb + 16, { w: W });
+  return s;
+}
 function d11Coupe() {
-  var s = '', wx = 60, H = D.hatch(C.ink), hy = 60, ny = 150, nh = 90;
-  s += rc(wx - 12, 10, 12, 290, { f: H.url });
+  var s = '', wx = 60, H = D.hatch(C.ink), hy = 56, ny = 120, nh = 150;
+  s += rc(wx - 12, 10, 12, 310, { f: H.url });
   // applique existante
-  s += pa('M' + wx + ' ' + (hy - 6) + ' L' + (wx + 40) + ' ' + hy + ' L' + wx + ' ' + (hy + 10) + ' Z', { f: C.white });
-  s += lead(wx + 30, hy + 2, 250, hy - 20, 'Applique existante', {});
-  // fil nylon
-  var nx = wx + 34;
-  s += ln(nx, hy + 2, nx, ny, { w: WT });
-  s += lead(nx, 110, 250, 104, 'Fil de nylon', {});
-  // néon : haut accroché, bas calé contre le mur
-  s += pl([[nx, ny], [wx + 2, ny + nh]], { w: 7, c: C.ink }) + pl([[nx, ny], [wx + 2, ny + nh]], { w: 4.6, c: C.accT });
-  s += cr(wx + 2, ny + nh, 3.5, { f: C.acc, c: 'none' });
-  s += lead(wx + 4, ny + nh, 250, ny + nh + 20, 'Bas calé contre le mur', { c: C.acc, wt: 700 });
-  s += tx(336, ny + nh + 34, 'Le néon ne tourne pas', { a: 'end', size: 7.5, c: C.acc });
-  s += lead((nx + wx) / 2 + 4, ny + nh / 2, 250, ny + 30, 'Néon', { wt: 700 });
-  s += tx(wx - 6, 316, 'Mur', { a: 'middle', size: 8 });
-  return svg(340, 326, s, H.def);
+  s += pa('M' + wx + ' ' + (hy - 8) + ' L' + (wx + 46) + ' ' + hy + ' L' + wx + ' ' + (hy + 12) + ' Z', { f: C.white });
+  s += lead(wx + 30, hy + 2, 250, hy - 22, 'Applique existante', {});
+  // fil + tube vertical, presque contre le mur ; le trépied (Ø 20 cm) touche le mur
+  var tx0 = wx + 15;
+  s += ln(tx0, hy + 4, tx0, ny, { w: WT });
+  s += tube(tx0, ny, nh);
+  s += ln(tx0, ny - 6, tx0, ny + nh + 22, { c: C.acc, w: WT, d: '4 3' });
+  s += lead(tx0, 92, 250, 90, 'Fil de nylon', {});
+  s += lead(tx0 + 4, ny + 60, 250, ny + 50, 'Tube Astera, bien vertical', { wt: 700 });
+  s += lead(tx0 - 15, ny + nh + 14, 250, ny + nh + 34, 'Le trépied touche le mur', { c: C.acc, wt: 700 });
+  s += tx(336, ny + nh + 48, 'Il cale le tube : il ne tourne pas', { a: 'end', size: 7.5, c: C.acc });
+  s += dim(tx0 - 15, ny + nh + 24, tx0 + 15, ny + nh + 24, 'Ø 20 cm', 16);
+  s += tx(wx - 6, 334, 'Mur', { a: 'middle', size: 8 });
+  return svg(340, 344, s, H.def);
 }
 function d11Face() {
-  var s = '', y = 80, hy = 34;
+  var s = '', H = D.hatch(C.ink), hy = 40, ty = 100, th = 130;
+  s += rc(10, ty + th + 60, 320, 6, { f: H.url }) + tx(318, ty + th + 80, 'Sol', { a: 'end', size: 8 });
   [60, 170, 280].forEach(function (x) {
-    s += pa('M' + (x - 12) + ' ' + (hy + 6) + ' L' + (x + 12) + ' ' + (hy + 6) + ' L' + x + ' ' + (hy - 6) + ' Z', { f: C.white });
-    s += ln(x, hy + 6, x, y, { w: WT });
-    s += rc(x - 30, y, 60, 22, { f: C.accT, c: C.acc, r: 11 });
+    s += pa('M' + (x - 14) + ' ' + (hy + 8) + ' L' + (x + 14) + ' ' + (hy + 8) + ' L' + x + ' ' + (hy - 6) + ' Z', { f: C.white });
+    s += ln(x, hy + 8, x, ty, { w: WT });
+    s += tube(x, ty, th);
   });
-  s += ln(14, y, 326, y, { c: C.acc, w: WT, d: '6 3' });
-  s += tx(170, y + 44, 'Tous à la même hauteur', { a: 'middle', size: 8.5, wt: 700, c: C.acc });
-  return svg(340, 136, s);
+  s += ln(14, ty, 326, ty, { c: C.acc, w: WT, d: '6 3' });
+  s += tx(115, ty + 18, 'Même hauteur', { a: 'middle', size: 8.5, wt: 700, c: C.acc });
+  s += lead(60, hy + 2, 20, 20, 'Appliques', {});
+  return svg(340, ty + th + 92, s, H.def);
 }
-
 /* ---------- D18 : menu et carton du prénom ---------- */
 function d18Menu() {
-  var s = '', k = 11.5, x0 = 100, y0 = 34;
+  var s = '', k = 11.5, x0 = 100, y0 = 34, CR = '#EFE6D6', BL = '#A9C6FA';
   var X = function (c) { return x0 + c * k; }, Y = function (c) { return y0 + c * k; };
-  s += rc(X(0), Y(0), 10 * k, 21 * k, { f: C.white });
-  for (var i = 0; i < 7; i++) s += ln(X(2), Y(4 + i * 1.6), X(8), Y(4 + i * 1.6), { c: C.dim, w: WT, op: 0.35 });
-  s += tx(X(5), Y(2.4), 'Menu', { a: 'middle', size: 9 });
+  s += rc(X(0), Y(0), 10 * k, 21 * k, { f: C.wine });
+  // poisson : corps courbe et queue en haut
+  s += pa('M' + X(0) + ' ' + Y(9.6) + ' C' + X(4.6) + ' ' + Y(9.4) + ' ' + X(5.6) + ' ' + Y(5) + ' ' + X(3.6) + ' ' + Y(2.2) +
+    ' L' + X(2.4) + ' ' + Y(2.8) + ' C' + X(3.8) + ' ' + Y(5.4) + ' ' + X(2.4) + ' ' + Y(7.6) + ' ' + X(0) + ' ' + Y(7.4) + ' Z', { f: CR, c: 'none' });
+  s += pa('M' + X(3.6) + ' ' + Y(2.2) + ' L' + X(4.8) + ' ' + Y(0.4) + ' L' + X(2.2) + ' ' + Y(1.2) + ' Z', { f: CR, c: 'none' });
+  // agneau : tête, corps, pattes
+  s += el(X(3.9), Y(12.4), 0.8 * k, 0.65 * k, { f: CR, c: 'none' });
+  s += el(X(2.3), Y(15), 2.2 * k, 1.5 * k, { f: CR, c: 'none' });
+  [1, 1.8, 2.8, 3.6].forEach(function (x) { s += ln(X(x), Y(16), X(x), Y(18.4), { c: CR, w: 3 }); });
+  s += tx(X(7.4), Y(7.6), 'Menu', { a: 'middle', size: 13, c: CR, wt: 700 });
   var nx = 10 - 6.4, ny = 21 - 0.75 - 4;
-  s += rc(X(nx), Y(ny), 6.4 * k, 4 * k, { f: C.accT, c: C.acc });
-  s += tx(X(nx + 3.2), Y(ny + 2.3), 'Prénom', { a: 'middle', size: 9, wt: 700 });
+  s += rc(X(nx), Y(ny), 6.4 * k, 4 * k, { f: BL, c: C.ink });
+  s += tx(X(nx + 3.2), Y(ny + 2.3), 'Prénom', { a: 'middle', size: 9, wt: 700, c: C.wine });
   s += dim(X(0), Y(0), X(10), Y(0), '10', -10);
   s += dim(X(0), Y(0), X(0), Y(21), '21', 14, { textSide: 1 });
   s += dim(X(nx), Y(21), X(10), Y(21), '6,4', 14);
   s += dim(X(10), Y(ny), X(10), Y(ny + 4), '4', -14);
   s += dim(X(10), Y(ny + 4), X(10), Y(21), '0,75', -14);
-  s += lead(X(nx), Y(ny + 1), 40, Y(ny - 2), 'Carton du prénom', { c: C.acc, wt: 700 });
+  s += lead(X(nx) + 4, Y(20.2), 40, Y(20.2), 'Carton du prénom', { c: C.acc, wt: 700 });
   s += tx(170, Y(21) + 40, 'Cotes en cm', { a: 'middle', size: 7.5 });
   return svg(340, Y(21) + 50, s);
 }
 
+/* ---------- T07 : serviettes et menus ---------- */
+function t7Plier() {
+  var s = '', y = 40, sz = 90, xs = [20, 130, 250];
+  // 1. serviette à plat, deux plis
+  s += rc(xs[0], y, sz, sz, { f: C.white });
+  s += ln(xs[0] + sz / 3, y, xs[0] + sz / 3, y + sz, { c: C.acc, w: WT, d: '4 3' }) + ln(xs[0] + 2 * sz / 3, y, xs[0] + 2 * sz / 3, y + sz, { c: C.acc, w: WT, d: '4 3' });
+  ['1/3', '1/3', '1/3'].forEach(function (t, i) { s += tx(xs[0] + sz / 6 + i * sz / 3, y + sz + 14, t, { a: 'middle', size: 8 }); });
+  // 2. on rabat un tiers
+  s += rc(xs[1], y, 2 * sz / 3, sz, { f: C.white }) + rc(xs[1] + sz / 3, y, sz / 3, sz, { f: C.accT, c: C.ink });
+  s += pa('M' + (xs[1] + 2 * sz / 3 + 18) + ' ' + (y + sz / 2) + ' q -10 -22 -26 -4', { c: C.acc, w: 1.6 }) + arrowL(xs[1] + 2 * sz / 3 - 4, y + sz / 2 - 3, xs[1] + 2 * sz / 3 - 8, y + sz / 2 + 2, { c: C.acc, w: 1.6 });
+  // 3. rectangle très allongé
+  s += rc(xs[2] + 20, y, sz / 3, sz, { f: C.accT });
+  var cap = ['1. À plat', '2. Plier un tiers', '3. Puis l’autre'];
+  [xs[0] + sz / 2, xs[1] + sz / 3, xs[2] + 20 + sz / 6].forEach(function (x, i) { s += tx(x, y + sz + 34, cap[i], { a: 'middle', size: 8, wt: 600 }); });
+  s += tx(xs[2] + 20 + sz / 6, y - 10, 'Rectangle allongé', { a: 'middle', size: 7.5, c: C.acc, wt: 700 });
+  return svg(340, 180, s);
+}
+function t7Coupe() {
+  var s = '', ty = 110, ex = 220, H = D.hatch(C.ink);
+  // plateau de table et nappe
+  s += rc(20, ty, ex - 20, 10, { f: H.url });
+  s += pl([[20, ty - 1.5], [ex + 2, ty - 1.5], [ex + 2, 250]], { w: WT });
+  // serviette : 2/3 sur la table, 1/3 qui tombe
+  var L = 150, on = L * 2 / 3, off = L / 3;
+  s += pl([[ex - on, ty - 4], [ex + 4, ty - 4], [ex + 5, ty - 4 + off]], { w: 3.2, c: C.acc });
+  // menu posé dessus
+  s += rc(ex - on + 20, ty - 9, 60, 3.5, { f: C.white });
+  s += dim(ex - on, ty - 4, ex + 4, ty - 4, '2/3 sur la table', -26);
+  s += dim(ex + 5, ty - 4, ex + 5, ty - 4 + off, '1/3', 26, { textSide: 1 });
+  s += lead(ex - on + 50, ty - 9, 60, 46, 'Menu, posé dessus', {});
+  s += lead(ex + 5, ty + 30, 300, 180, 'Serviette', { c: C.acc, wt: 700 });
+  s += lead(60, ty + 5, 40, 170, 'Table + nappe', {});
+  return svg(340, 266, s, H.def);
+}
+function t7Plan() {
+  var s = '', cx = 170, cy = 360, R = 300;
+  s += pa('M' + (cx - 160) + ' ' + (cy - Math.sqrt(R * R - 160 * 160)) + ' A ' + R + ' ' + R + ' 0 0 1 ' + (cx + 160) + ' ' + (cy - Math.sqrt(R * R - 160 * 160)), { w: W });
+  var ey = cy - R, w = 40, L = 150, mw = 24, ml = 52, my = ey + 2 * L / 3 - ml - 8;
+  s += rc(cx - w / 2, ey - L / 3, w, L, { f: C.accT, c: C.acc });
+  s += rc(cx - mw / 2, my, mw, ml, { f: C.white });
+  s += rc(cx + mw / 2 - 15, my + ml - 11, 15, 9, { f: C.accT, c: C.acc, w: WT });
+  s += lead(cx + mw / 2, my + 14, 250, my + 6, 'Menu', {});
+  s += lead(cx + w / 2, ey - L / 6, 250, ey - 40, 'Serviette', { c: C.acc, wt: 700 });
+  s += tx(30, ey - 30, 'Côté invité', { size: 8 }) + tx(30, ey + 30, 'Table', { size: 8 });
+  s += dim(cx - w / 2, ey - L / 3, cx - w / 2, ey, '1/3', 16);
+  s += dim(cx - w / 2, ey, cx - w / 2, ey + 2 * L / 3, '2/3', 16);
+  return svg(340, 206, s);
+}
+
+function img(src) { return '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="" style="display:block;width:100%;height:auto"></a>'; }
+function d7Gauche() { return img('img/chambres_g.jpg'); }
+function d7Droite() { return img('img/chambres_d.jpg'); }
 var F = G.FIG;
 F.crSegment = crSegment; F.c3Fils = c3Fils; F.c3Iso = c3Iso; F.c3Pli = c3Pli; F.c3Boucle = c3Boucle; F.c3Mousqueton = c3Mousqueton;
-F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Detail = d5Detail; F.d5Porte = d5Porte; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu;
+F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
 })(window);

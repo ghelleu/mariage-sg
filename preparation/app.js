@@ -73,7 +73,6 @@ var CHAPS = [
   { k: 'A', t: 'Accueil', s: 'Chambres et arrivées' },
   { k: 'R', t: 'Repas', s: 'Courses et cuisine' },
   { k: 'E', t: 'Cérémonie', s: 'Répétition et enfants' },
-  { k: 'B', t: 'Bascule', s: 'Samedi, de la cérémonie au dîner' }
 ];
 var cer = function (k) { return function () { return FIG.ceremonie(k); }; };
 var seg = function (n) { return function () { return FIG.crSegment(n); }; };
@@ -85,7 +84,7 @@ var F = [
       { t: 'Mettre les 8 tables dans l’Orangerie si elles n’y sont pas.' },
       { t: 'Les ranger sur les côtés : 4 côté salon, 4 à l’autre bout. Le centre reste libre pour la cérémonie.', v: [['Plan', cer('tables')]] }
     ],
-    note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent. Samedi, les tables passent sous les numéros (B02).' },
+    note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent.' },
 
   { id: 'T02', ch: 'T', t: 'Poser les nappes', when: 'Vendredi', dur: '30 min', ppl: '2', after: ['T01'],
     mat: [{ t: '8 grandes nappes', s: 'Ø 3,05 m', img: P.nappe }],
@@ -138,12 +137,17 @@ var F = [
       { t: 'Poser le centre de table monté sous sa table, au centre.', v: [['Élévation', FIG.t6Sous]] },
       { t: 'Vérifier que rien ne se voit : la nappe doit tout cacher.' }
     ],
-    note: 'C’est une surprise. Samedi, Emna n’aura qu’à les sortir et les poser sur les tables (B06).' },
+    note: 'C’est une surprise. Samedi, Emna n’aura qu’à les sortir et les poser sur les tables.' },
 
-  { id: 'T07', ch: 'T', t: 'Dresser les tables du dîner, avec les menus', when: 'Vendredi', dur: '', ppl: '',
-    mat: [],
-    steps: [{ t: 'Tables du dîner à dresser + menus' }],
-    note: 'Détails à compléter.' },
+  { id: 'T07', ch: 'T', t: 'Poser les serviettes et les menus', when: 'Vendredi', dur: '', ppl: '', after: ['T02', 'D18'],
+    mat: [{ t: 'Les serviettes', i: 'carton' }, { t: 'Un steamer', i: 'box' }, { t: 'Les menus avec les prénoms', s: 'faits en D18', i: 'carton' }],
+    steps: [
+      { t: 'Passer un coup de steamer sur les serviettes.' },
+      { t: 'Plier chaque serviette en 3 dans la longueur : un rectangle très allongé.', v: [['Plier', FIG.t7Plier]] },
+      { t: 'Poser la serviette : 2 tiers sur la table, 1 tiers qui tombe.', v: [['Coupe', FIG.t7Coupe], ['Plan', FIG.t7Plan]] },
+      { t: 'Poser le menu sur la serviette.' }
+    ],
+    note: 'Pignol dresse les tables. Nous posons seulement les nappes (T02), les serviettes et les menus.' },
 
   { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: 'Vendredi', dur: '1 h', ppl: '2', who: 'Avec Guillaume',
     mat: [
@@ -215,22 +219,26 @@ var F = [
       { t: 'Couper 8 fils de nylon de 5 m.' },
       { t: 'Mesurer au sol la place du centre de chaque table au dîner, avec les cotes du plan.', v: [['Plan', FIG.planTables]] },
       { t: 'Personne 1 : poser le mètre laser sur ce point et viser le plafond.' },
-      { t: 'Personne 2 : sur l’escabeau, agrafer le fil au point du laser. 2 agrafes.', v: [['Élévation', FIG.elevPlafond], ['Détail E', FIG.detailAgrafes]] },
+      { t: 'Personne 2 : sur l’escabeau, agrafer le fil au point du laser. 2 agrafes.', v: [['Élévation', FIG.elevPlafond]] },
       { t: 'Laisser pendre le fil bien droit. Attacher la médaille du bon numéro à 1,60 m du sol. Couper le reste.', v: [['Plan', FIG.planNums]] },
       { t: 'Recommencer pour les 8 tables.' }
     ] },
 
   { id: 'D05', ch: 'D', t: 'Accrocher les panneaux muraux', when: 'Vendredi', dur: '2 h', ppl: '2',
-    mat: [{ t: '8 panneaux', s: '1,00 × 1,40 m', i: 'panneau' }, { t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }, { t: 'Grand escabeau', i: 'escabeau' }],
+    mat: [{ t: '8 panneaux', s: '1,00 × 1,40 m' }, { t: 'Fil de nylon', s: '8 m par panneau', img: P.nylon }, { t: 'Agrafeuse', img: P.agrafeuse }, { t: 'Mètre' }, { t: 'Grand escabeau' }],
     steps: [
-      { t: 'Les 8 panneaux vont sur le long mur côté maison : 4 de chaque côté de la porte.', v: [['Élévation du mur', FIG.d5Elev], ['Détail A · autour de la porte', FIG.d5Porte]] },
-      { t: 'Placer chaque panneau avec les cotes : le bas à 1,20 m du sol, 1,00 m entre deux panneaux.', v: [['Détail', FIG.d5Detail]] }
+      { t: 'Les 8 panneaux vont sur le long mur côté maison : 4 de chaque côté de la porte. Faire glisser le dessin pour tout voir.', v: [['Élévation du mur', FIG.d5Elev]] },
+      { t: 'Couper un fil de nylon de 8 m par panneau.' },
+      { t: 'Agrafer un bout du fil au plafond. Mesurer 1 m. Agrafer l’autre bout. Le fil fait un grand arceau qui pend.', v: [['Élévation', FIG.d5Fix]] },
+      { t: 'Poser le panneau sur l’arceau.' },
+      { t: 'Pincer le milieu du fil pour régler la hauteur : le bas du panneau à 1,20 m du sol.' }
     ],
-    note: 'Fixation et ordre des panneaux : à confirmer avec Guillaume.' },
+    note: 'Ordre des panneaux : à confirmer avec Guillaume.' },
 
   { id: 'D07', ch: 'D', t: 'Coller les noms des chambres', when: 'Vendredi', dur: '1 h 30', ppl: '',
-    mat: [{ t: 'Cartons des noms de chambre', i: 'carton' }],
+    mat: [{ t: 'Cartons des noms de chambre' }],
     steps: [
+      { t: 'Repérer sur le plan à qui est chaque chambre. Toucher le plan pour l’ouvrir en grand.', v: [['Plan · aile gauche', FIG.d7Gauche], ['Plan · aile droite', FIG.d7Droite]] },
       { t: 'Coller chaque carton sur la porte de sa chambre.' }
     ] },
 
@@ -242,7 +250,7 @@ var F = [
     ] },
 
   { id: 'D09', ch: 'D', t: 'Bougies et photophores', when: 'Vendredi', dur: '2 h', ppl: '',
-    mat: [{ t: 'Bougies blanches', s: 'en chandelles', i: 'bougie' }, { t: 'Bougeoirs', i: 'bougie' }],
+    mat: [{ t: 'Bougies blanches', s: 'en chandelles' }, { t: 'Bougeoirs Amazon' }],
     steps: [
       { t: 'Mettre une bougie blanche dans chaque bougeoir.' },
       { t: 'En poser sur les tables du vin d’honneur et sur les cheminées.' },
@@ -264,10 +272,10 @@ var F = [
     ] },
 
   { id: 'D11', ch: 'D', t: 'Installer les néons de la cérémonie', when: 'Vendredi', dur: '', ppl: '',
-    mat: [{ t: 'Les néons', i: 'neon' }, { t: 'Fil de nylon', img: P.nylon }, { t: 'Ciseaux', i: 'ciseaux' }],
+    mat: [{ t: 'Les tubes Astera', s: 'dans leurs caisses', img: 'https://media.astera-led.com/wp-content/uploads/FP1_TitanTube_V2-400x400.png' }, { t: 'Fil de nylon', img: P.nylon }, { t: 'Ciseaux', i: 'ciseaux' }],
     steps: [
-      { t: 'Suspendre chaque néon à une applique de l’Orangerie avec un fil de nylon. Tous à la même hauteur.', v: [['Face', FIG.d11Face]] },
-      { t: 'Caler le pied du néon contre le mur pour qu’il ne tourne pas sur lui-même.', v: [['Coupe', FIG.d11Coupe]] }
+      { t: 'Suspendre chaque tube à une applique de l’Orangerie avec un fil de nylon. Tous à la même hauteur.', v: [['Face', FIG.d11Face]] },
+      { t: 'Le tube reste bien vertical, presque contre le mur. Son pied en trépied touche le mur et le cale : il ne tourne pas.', v: [['Coupe', FIG.d11Coupe]] }
     ] },
 
   { id: 'D12', ch: 'D', t: 'Poser les mini guirlandes à piles', when: 'Vendredi', dur: '', ppl: '',
@@ -408,21 +416,6 @@ var F = [
     steps: [
       { t: 'Expliquer leur rôle et quand ils entrent' },
       { t: 'Désigner un adulte référent pour Ozzy pendant la cérémonie' }
-    ] },
-
-  { id: 'B02', ch: 'B', t: 'Remettre les tables sous les numéros suspendus', when: 'Samedi', dur: '', ppl: '',
-    mat: [],
-    steps: [
-      { t: 'Déplacer chaque table sous son numéro suspendu.', v: [['Plan', FIG.planNums]] },
-      { t: 'Centrer la table : la médaille pend au-dessus du centre.' }
-    ],
-    note: 'Sous chaque table il y a les éléments du centre de table (T06). Les déplacer avec la table.' },
-
-  { id: 'B06', ch: 'B', t: 'Poser les centres de table sur les tables', when: 'Samedi', dur: '15 min', ppl: '1', after: ['B02'], who: 'Emna',
-    mat: [{ t: 'Sous chaque table : le centre de table monté', img: P.miroir }],
-    steps: [
-      { t: 'Sortir le centre de table de sous la table. Il est déjà monté.' },
-      { t: 'Le poser au milieu de la couronne de mousse.', v: [['Monté', FIG.assemble]] }
     ] }
 ];
 var BY = {}; F.forEach(function (f) { BY[f.id] = f; });
@@ -522,7 +515,7 @@ function renderFiche(id) {
   }
   if (f.mat.length) h += '<div class="sec"><span>Matériel</span><span>' + f.mat.length + '</span></div><div class="items">';
   f.mat.forEach(function (m) {
-    h += '<div class="mat"><div class="thumb">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : icon(m.i)) + '</div><div class="t">' + esc(m.t) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</div></div>';
+    h += '<div class="mat' + (m.img || m.i ? '' : ' nothumb') + '">' + (m.img || m.i ? '<div class="thumb">' + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : icon(m.i)) + '</div>' : '') + '<div class="t">' + esc(m.t) + (m.s ? '<small>' + esc(m.s) + '</small>' : '') + '</div></div>';
   });
   h += (f.mat.length ? '</div>' : '') + '<div class="sec"><span>Étapes</span><span>' + f.steps.length + '</span></div><div class="items">';
   var first = true;

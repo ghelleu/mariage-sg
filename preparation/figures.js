@@ -6,9 +6,13 @@ var ln = D.ln, pl = D.pl, pa = D.pa, cr = D.cr, el = D.el, rc = D.rc, tx = D.tx,
 var deg = Math.PI / 180;
 
 /* ---------- plans de l'Orangerie ---------- */
+/* plan du dîner, d'après le Figma « plan masse - V5 », cadre 4_Dîner (1 unité = 1 cm) */
+var DINER = { A: 644, B: 1864, T: [[151, 170, '8'], [151, 510, '7'], [151, 1382, '4'], [151, 1672, '3'], [491, 170, '6'], [491, 510, '5'], [491, 1382, '2'], [491, 1672, '1']] };
 function planTables(mode) {
+  var keep = { A: D.ROOM.A, B: D.ROOM.B };
+  D.ROOM.A = DINER.A; D.ROOM.B = DINER.B;
   var R = new D.RoomPlan(78, 44, 0.30), s = R.draw(), x1 = R.p(D.ROOM.A, 0)[0], y1 = R.p(0, D.ROOM.B)[1];
-  D.TABLES.forEach(function (t) {
+  DINER.T.forEach(function (t) {
     var p = R.p(t[0], t[1]);
     if (mode === 'nums') {
       s += cr(p[0], p[1], 21, { f: C.white });
@@ -16,19 +20,20 @@ function planTables(mode) {
     } else {
       s += cr(p[0], p[1], 85 * R.s, { c: C.ink, w: WT, d: '2 3' });
       s += cr(p[0], p[1], 4, { f: C.dim, c: 'none' });
+      s += tx(p[0] + 9, p[1] - 7, t[2], { size: 8, wt: 700, c: C.acc });
     }
   });
   if (mode !== 'nums') {
-    // repères pointillés vers les cotes
-    [250, 590, 1290, 1630].forEach(function (b) { var p = R.p(440, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
-    [140, 440].forEach(function (a) { var p = R.p(a, 1630); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
-    var B = [0, 250, 590, 1290, 1630, 1880].map(function (b) { return R.p(D.ROOM.A, b); });
-    s += chain(B, ['2,50', '3,40', '7,00', '3,40', '2,50'], -38, { textSide: 1 });
-    var A = [0, 140, 440, 590].map(function (a) { return R.p(a, D.ROOM.B); });
-    s += chain(A, ['1,40', '3,00', '1,50'], 24);
+    [170, 510, 1382, 1672].forEach(function (b) { var p = R.p(491, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
+    [151, 491].forEach(function (a) { var p = R.p(a, 1672); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
+    var B = [0, 170, 510, 1382, 1672, 1864].map(function (b) { return R.p(D.ROOM.A, b); });
+    s += chain(B, ['1,70', '3,40', '8,72', '2,90', '1,92'], -38, { textSide: 1 });
+    var A = [0, 151, 491, 644].map(function (a) { return R.p(a, D.ROOM.B); });
+    s += chain(A, ['1,51', '3,40', '1,53'], 24);
     s += cr(84, y1 + 52, 4, { f: C.dim, c: 'none' }) + tx(94, y1 + 55, 'Centre de la table au dîner', { size: 8 });
-    s += tx(84, y1 + 68, 'Cotes en mètres, mesurées au sol', { size: 7.5, c: C.dim });
+    s += tx(84, y1 + 68, 'Cotes en mètres, mesurées au sol depuis les murs', { size: 7.5, c: C.dim });
   }
+  D.ROOM.A = keep.A; D.ROOM.B = keep.B;
   return svg(340, mode === 'nums' ? y1 + 24 : y1 + 78, s, R.defs);
 }
 
@@ -615,7 +620,7 @@ function elevPlafond() {
   s += rc(x - 9, fl - 20, 18, 17, { f: C.white, r: 2 }) + cr(x, fl - 20, 2, { f: C.acc, c: 'none' });
   s += ln(x, fl - 22, x, ce + 2, { c: C.acc, w: W, d: '5 4' });
   // agrafes + fil
-  s += loupe(x + 4, ce + 2, 12, 'E');
+  s += lead(x + 6, ce + 2, 250, ce + 24, '2 agrafes', { wt: 700 });
   s += ln(x + 4, ce + 2, x + 4, fl - 110, { c: C.ink, w: WT });
   s += cr(x + 4, fl - 100, 9, { f: C.white }) + tx(x + 4, fl - 97, '5', { a: 'middle', size: 9, wt: 700, c: C.acc });
   s += dim(x + 4, fl - 100, x + 4, fl, '1,60 m', -70);
