@@ -82,7 +82,7 @@ var F = [
     mat: [{ t: 'Mètre', i: 'metre' }, { t: 'Mètre laser', i: 'laser' }],
     steps: [
       { t: 'Mettre les 8 tables dans l’Orangerie si elles n’y sont pas.' },
-      { t: 'Les ranger sur les côtés : 4 côté salon, 4 à l’autre bout. Le centre reste libre pour la cérémonie.', v: [['Plan', cer('tables')]] }
+      { t: 'Les pousser vers les deux bouts de la salle, tassées au maximum : 4 côté salon, 4 à l’autre bout. Le centre reste libre pour la cérémonie. Le centre des tables est à 1,40 m de chaque long mur.', v: [['Plan', cer('tables')]] }
     ],
     note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent.' },
 

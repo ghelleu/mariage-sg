@@ -45,7 +45,7 @@ function planCeremonie(hl) {
   var R = new D.RoomPlan(78, 44, 0.30), s = R.draw(), dimOp = function (k) { return hl && hl !== k ? 0.3 : 1; };
   var P = function (a, b) { return R.p(a, b); };
   // tables rangées sur les côtés
-  var TC = [[140, 160], [140, 395], [450, 160], [450, 395], [140, 1485], [140, 1720], [450, 1485], [450, 1720]];
+  var TC = [[140, 160], [140, 380], [450, 160], [450, 380], [140, 1500], [140, 1720], [450, 1500], [450, 1720]];
   TC.forEach(function (t) {
     var p = P(t[0], t[1]); s += cr(p[0], p[1], 82 * R.s, { f: hl === 'tables' ? C.accT : C.white, c: hl === 'tables' ? C.acc : C.ink, w: hl === 'tables' ? W : WT, op: hl && hl !== 'tables' ? 0.35 : 1 });
     if (hl === 'tables') s += cr(p[0], p[1], 1.8, { f: C.ink, c: 'none' });
@@ -73,9 +73,8 @@ function planCeremonie(hl) {
     var tc = P(0, 1120), td = P(290, 1120); s += dim(tc[0], tc[1], td[0], td[1], '2,90', 14);
   }
   if (hl === 'tables') {
-    var Bt = [0, 160, 395, 1485, 1720, 1880].map(function (b) { return P(D.ROOM.A, b); });
-    s += chain(Bt, ['1,60', '2,35', '10,90', '2,35', '1,60'], -38, { textSide: 1 });
-    [160, 395, 1485, 1720].forEach(function (b) { var p = P(450, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
+    [[0, 1], [1880, -1]].forEach(function (e) { var p = P(295, e[0] + e[1] * 40); s += arrowL(p[0], p[1] + e[1] * 30, p[0], p[1], { c: C.acc, w: 1.6 }); });
+    s += tx(170, y1 + 44, 'Tables tassées au maximum vers les deux bouts de la salle', { a: 'middle', size: 8.5, c: C.acc, wt: 700 });
     var At = [0, 140, 450, 590].map(function (a) { return P(a, D.ROOM.B); });
     s += chain(At, ['1,40', '3,10', '1,40'], 24);
     [140, 450].forEach(function (a) { var p = P(a, 1720); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
@@ -85,7 +84,7 @@ function planCeremonie(hl) {
     var ai = P(440, 940); s += tx(ai[0], ai[1] + 3, 'allée', { a: 'middle', size: 7.5, c: C.acc, wt: 700 });
     s += tag(P(440, 520)[0], P(440, 520)[1] - 50, '2 × 4 rangées', { a: 'middle', f: C.acc });
   }
-  return svg(340, hl === 'tables' ? y1 + 60 : y1 + 24, s, R.defs);
+  return svg(340, hl === 'tables' ? y1 + 56 : y1 + 24, s, R.defs);
 }
 function rangeeBancs() {
   // une rangée : 2 bancs bout à bout, vue de dessus
