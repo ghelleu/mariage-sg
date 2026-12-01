@@ -189,6 +189,16 @@ var F = [
       { t: 'Accrocher le mousqueton au palan : fiche C04.' }
     ] },
 
+  { id: 'C05', ch: 'C', t: 'Fabriquer la rallonge de la guirlande de la couronne', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'La bobine de câble', s: 'environ 30 m' }, { t: '1 prise mâle' }, { t: '1 prise femelle' }, { t: 'Les wagos' }, { t: 'Pince à dénuder' }, { t: 'Tournevis' }],
+    steps: [
+      { t: 'Tout est débranché pendant le montage.' },
+      { t: 'Monter une prise mâle à un bout du câble, une prise femelle à l’autre bout. Le fil vert-jaune, s’il y en a un, va sur la borne de terre.', v: [['La rallonge', FIG.c5Rallonge]] },
+      { t: 'Brancher la guirlande de la couronne sur la prise femelle.' },
+      { t: 'Faire courir le câble le long de la couronne, dans la suspente, le long de la poutre, puis le faire redescendre jusqu’à la multiprise.', v: [['Le trajet', FIG.c5Trajet]] }
+    ],
+    note: 'Travail électrique : à confier à quelqu’un qui sait câbler une prise.' },
+
   { id: 'D01', ch: 'D', t: 'Poser le tapis de la cérémonie', when: 'Vendredi', dur: '15 min', ppl: '2', after: ['T01'],
     mat: [{ t: 'Le tapis', s: '2,90 × 3,60 m, apporté par G. et S.', i: 'tapis' }],
     steps: [

@@ -357,10 +357,45 @@ function t7Plan() {
   return svg(340, 206, s);
 }
 
+/* ---------- C05 : rallonge de la guirlande de la couronne ---------- */
+function c5Rallonge() {
+  var s = '', y = 60;
+  // prise mâle
+  s += rc(20, y - 14, 34, 28, { f: C.white, r: 4 }) + ln(8, y - 6, 20, y - 6, { w: 2.4 }) + ln(8, y + 6, 20, y + 6, { w: 2.4 });
+  // câble
+  s += pa('M54 ' + y + ' C 110 ' + (y - 30) + ' 150 ' + (y + 30) + ' 200 ' + y + ' S 260 ' + (y - 24) + ' 286 ' + y, { w: W });
+  // prise femelle
+  s += rc(286, y - 16, 36, 32, { f: C.white, r: 4 }) + cr(298, y, 2.5, { f: C.ink, c: 'none' }) + cr(310, y, 2.5, { f: C.ink, c: 'none' });
+  s += tx(37, y + 32, 'Prise mâle', { a: 'middle', size: 8, wt: 700 });
+  s += tx(304, y + 34, 'Prise femelle', { a: 'middle', size: 8, wt: 700 });
+  s += tx(170, y + 36, 'Câble de la bobine, environ 30 m', { a: 'middle', size: 8 });
+  return svg(340, 116, s);
+}
+function c5Trajet() {
+  var s = '', H = D.hatch(C.ink), bm = 40, fl = 300;
+  s += rc(10, bm - 12, 320, 12, { f: H.url }) + tx(318, bm - 18, 'Poutre', { a: 'end', size: 8 });
+  s += rc(10, fl, 320, 6, { f: H.url }) + tx(318, fl + 20, 'Sol', { a: 'end', size: 8 });
+  s += rc(300, bm, 12, fl - bm, { f: H.url }) + tx(306, fl + 20, '', {});
+  // suspente + couronne
+  var cx = 110, cy = 170;
+  s += ln(cx, bm, cx, cy - 40, { w: WT }) + ln(cx - 80, cy - 6, cx, cy - 40, { w: WT }) + ln(cx + 80, cy - 6, cx, cy - 40, { w: WT });
+  s += el(cx, cy, 82, 14, { f: C.green, c: C.ink }) + el(cx, cy - 6, 82, 14, { f: 'none', c: C.ink, w: WT });
+  // trajet du câble
+  s += pa('M' + (cx + 60) + ' ' + (cy + 8) + ' C ' + (cx + 82) + ' ' + cy + ' ' + (cx + 40) + ' ' + (cy - 26) + ' ' + (cx + 3) + ' ' + (cy - 40) +
+    ' L' + (cx + 3) + ' ' + (bm + 3) + ' L' + 296 + ' ' + (bm + 3) + ' L' + 296 + ' ' + (fl - 22), { c: C.acc, w: 2.2 });
+  s += rc(250, fl - 22, 48, 14, { f: C.white }) + tx(274, fl - 30, 'Multiprise', { a: 'middle', size: 8 });
+  s += lead(cx + 30, cy + 12, 60, cy + 50, 'Guirlande de la couronne', {});
+  s += lead(cx + 3, 100, 60, 84, 'Le câble suit la suspente', { c: C.acc, wt: 700 });
+  s += lead(220, bm + 3, 200, 76, 'puis la poutre', { c: C.acc });
+  s += lead(296, 200, 250, 180, 'et redescend', { c: C.acc });
+  s += tx(20, fl - 10, 'Compter 15 à 20 m de câble', { size: 8.5, wt: 700 });
+  return svg(340, 326, s, H.def);
+}
+
 function img(src) { return '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="" style="display:block;width:100%;height:auto"></a>'; }
 function d7Gauche() { return img('img/chambres_g.jpg'); }
 function d7Droite() { return img('img/chambres_d.jpg'); }
 var F = G.FIG;
 F.crSegment = crSegment; F.c3Fils = c3Fils; F.c3Iso = c3Iso; F.c3Pli = c3Pli; F.c3Boucle = c3Boucle; F.c3Mousqueton = c3Mousqueton;
-F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
+F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.c5Rallonge = c5Rallonge; F.c5Trajet = c5Trajet; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
 })(window);
