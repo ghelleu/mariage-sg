@@ -392,10 +392,47 @@ function c5Trajet() {
   return svg(340, 326, s, H.def);
 }
 
+/* ---------- D13 : voilages ---------- */
+function d13Plan() {
+  var R = new D.RoomPlan(70, 30, 0.42), s = R.draw(), P = function (a, b) { return R.p(a, b); };
+  var yb = 520;
+  var a0 = P(0, yb), a1 = P(D.ROOM.A, yb);
+  s += ln(a0[0], a0[1], a1[0], a1[1], { c: C.acc, w: WT, d: '5 3' });
+  [[145, 235], [335, 425]].forEach(function (v) {
+    var p = P(v[0], yb - 4), q = P(v[1], yb + 4);
+    s += rc(p[0], p[1], q[0] - p[0], q[1] - p[1], { f: C.accT, c: C.acc, w: W });
+  });
+  s += chain([0, 145, 235, 335, 425, 590].map(function (a) { return P(a, yb); }), ['1,45', '0,90', '1,00', '0,90', '1,45'], 36);
+  var d0 = P(D.ROOM.A, 0), d1 = P(D.ROOM.A, yb);
+  s += dim(d0[0], d0[1], d1[0], d1[1], '5,20', -26, { textSide: 1 });
+  var lv = P(190, yb); s += lead(lv[0], lv[1] - 4, 150, 150, 'Voilage', { c: C.acc, wt: 700 });
+  var lf = P(520, yb); s += lead(lf[0], lf[1], 200, 210, 'Fil de nylon tendu', { c: C.acc });
+  return svg(340, 340, s, R.defs);
+}
+function d13Face() {
+  var s = '', H = D.hatch(C.ink), k = 0.5, x0 = 22, top = 40, fl = 270;
+  var X = function (a) { return x0 + a * k; };
+  s += rc(x0 - 8, top - 20, 8, fl - top + 26, { f: H.url }) + rc(X(590), top - 20, 8, fl - top + 26, { f: H.url });
+  s += rc(x0 - 8, fl, 590 * k + 16, 6, { f: H.url });
+  s += ln(x0, top, X(590), top, { c: C.acc, w: WT, d: '5 3' });
+  [[145, 235], [335, 425]].forEach(function (v) {
+    var xa = X(v[0]), xb = X(v[1]), d = 'M' + xa + ' ' + top;
+    for (var i = 0; i <= 6; i++) d += ' L' + (xa + (xb - xa) * i / 6) + ' ' + (i % 2 ? top + 4 : top);
+    s += pl([[xa, top], [xb, top], [xb, fl - 14], [xa, fl - 14]], { close: true, f: C.accT, c: C.acc });
+    for (var j = 1; j < 6; j++) s += ln(xa + (xb - xa) * j / 6, top + 4, xa + (xb - xa) * j / 6, fl - 18, { c: C.acc, w: WT, op: 0.5 });
+  });
+  s += chain([0, 145, 235, 335, 425, 590].map(function (a) { return [X(a), fl]; }), ['1,45', '0,90', '1,00', '0,90', '1,45'], 22);
+  s += arrowL(X(285), top + 40, X(285), top + 110, { c: C.acc, w: 1.6 });
+  s += tx(X(295), top - 8, 'Fil de nylon tendu', { a: 'middle', size: 8, c: C.acc });
+  s += tx(X(0) + 2, fl + 50, 'Fin de la cérémonie : on tire sur le fil, les voilages tombent.', { size: 8, c: C.acc, wt: 700 });
+  s += tx(X(0) + 2, fl + 66, 'Mur des fenêtres à gauche, vu depuis la salle vers le salon', { size: 7.5 });
+  return svg(340, fl + 76, s, H.def);
+}
+
 function img(src) { return '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="" style="display:block;width:100%;height:auto"></a>'; }
 function d7Gauche() { return img('img/chambres_g.jpg'); }
 function d7Droite() { return img('img/chambres_d.jpg'); }
 var F = G.FIG;
 F.crSegment = crSegment; F.c3Fils = c3Fils; F.c3Iso = c3Iso; F.c3Pli = c3Pli; F.c3Boucle = c3Boucle; F.c3Mousqueton = c3Mousqueton;
-F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.c5Rallonge = c5Rallonge; F.c5Trajet = c5Trajet; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
+F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.d13Plan = d13Plan; F.d13Face = d13Face; F.c5Rallonge = c5Rallonge; F.c5Trajet = c5Trajet; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
 })(window);

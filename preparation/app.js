@@ -302,12 +302,12 @@ var F = [
     ] },
 
   { id: 'D13', ch: 'D', t: 'Poser le voilage champagne', when: 'Vendredi', dur: '', ppl: '',
-    mat: [{ t: 'Voilage champagne', i: 'voilage' }, { t: 'Fil de nylon', img: P.nylon }],
+    mat: [{ t: '2 voilages champagne', s: '0,90 m de large' }, { t: 'Fil de nylon', img: P.nylon }, { t: 'Mètre' }],
     steps: [
-      { t: 'Tendre un fil de nylon.' },
-      { t: 'Accrocher le voilage sur le fil. Il doit tomber facilement : à la fin de la cérémonie, on tire dessus.' }
-    ],
-    note: 'Emplacement du voilage : à confirmer avec Guillaume.' },
+      { t: 'Tendre un fil de nylon en travers de la salle, à 5,20 m du mur du salon.', v: [['Plan', FIG.d13Plan]] },
+      { t: 'Accrocher les 2 voilages sur le fil : 1,45 m depuis le mur des fenêtres, 0,90 m de voilage, 1,00 m d’écart, 0,90 m de voilage.', v: [['Face', FIG.d13Face]] },
+      { t: 'Ils doivent pouvoir tomber facilement : à la fin de la cérémonie, on tire dessus.' }
+    ] },
 
   { id: 'D21', ch: 'D', t: 'Réception des mange-debout', when: 'Vendredi', dur: '', ppl: '',
     mat: [],
