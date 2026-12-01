@@ -83,8 +83,8 @@ var F = [
     steps: [
       { t: 'Mettre les 8 tables dans l’Orangerie si elles n’y sont pas.' },
       { t: 'Les pousser vers les deux bouts de la salle, tassées au maximum : 4 côté salon, 4 à l’autre bout. Le centre reste libre pour la cérémonie. Le centre des tables est à 1,40 m de chaque long mur.', v: [['Plan', cer('tables')]] }
-    ],
-    note: 'Pas besoin de marquer la place du dîner : les numéros suspendus (D04) la donnent.' },
+    ]
+  },
 
   { id: 'T02', ch: 'T', t: 'Poser les nappes', when: 'Vendredi', dur: '30 min', ppl: '2', after: ['T01'],
     mat: [{ t: '8 grandes nappes', s: 'Ø 3,05 m', img: P.nappe }],
