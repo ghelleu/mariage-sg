@@ -72,6 +72,7 @@ var CHAPS = [
   { k: 'S', t: 'Sono', s: 'Concept Son' },
   { k: 'A', t: 'Accueil', s: 'Chambres et arrivées' },
   { k: 'R', t: 'Repas', s: 'Courses et cuisine' },
+  { k: 'E', t: 'Cérémonie', s: 'Répétition et enfants' },
   { k: 'B', t: 'Bascule', s: 'Samedi, de la cérémonie au dîner' }
 ];
 var cer = function (k) { return function () { return FIG.ceremonie(k); }; };
@@ -136,6 +137,11 @@ var F = [
       { t: 'Vérifier que rien ne se voit : la nappe doit tout cacher.' }
     ],
     note: 'C’est une surprise. Les centres de table ne s’assemblent que samedi (B06).' },
+
+  { id: 'T07', ch: 'T', t: 'Dresser les tables du dîner, avec les menus', when: 'Vendredi', dur: '', ppl: '',
+    mat: [],
+    steps: [{ t: 'Tables du dîner à dresser + menus' }],
+    note: 'Détails à compléter.' },
 
   { id: 'C01', ch: 'C', t: 'Monter la structure de la couronne', when: 'Vendredi', dur: '1 h', ppl: '2', who: 'Avec Guillaume',
     mat: [
@@ -277,12 +283,25 @@ var F = [
     ],
     note: 'Emplacement du voilage : à confirmer avec Guillaume.' },
 
+  { id: 'D21', ch: 'D', t: 'Réception des mange-debout', when: 'Vendredi', dur: '', ppl: '',
+    mat: [],
+    steps: [{ t: 'Réception des mange-debout' }],
+    note: 'Détails à compléter.' },
+
+  { id: 'D22', ch: 'D', t: 'Installer les tables buffet et bar, avec le nappage', when: 'Vendredi', dur: '', ppl: '',
+    mat: [],
+    steps: [{ t: 'Installation tables buffet et bar + nappage' }],
+    note: 'Détails à compléter.' },
+
   { id: 'S05', ch: 'S', t: 'Récupérer la sono chez Concept Son', when: 'Vendredi', dur: '', ppl: '',
-    mat: [{ t: 'Une voiture', i: 'voiture' }, { t: 'Un téléphone', s: 'pour filmer', i: 'telephone' }],
+    intro: 'Le matériel doit être au château avant 14h, pour l’installation du son.',
+    mat: [{ t: 'Une voiture assez grande', i: 'voiture' }, { t: 'Le bon de location', i: 'ticket' }, { t: 'Un téléphone', s: 'pour filmer', i: 'telephone' }],
     steps: [
-      { t: 'Aller chercher la sono chez Concept Son le matin.' },
+      { t: 'Confirmer l’adresse et l’heure de retrait avec Sébastien de Concept Son' },
+      { t: 'Partir avec une voiture assez grande pour le matériel' },
+      { t: 'Vérifier le matériel contre le bon de location avant de partir' },
       { t: 'Écouter les explications. Les filmer si besoin.' },
-      { t: 'Ramener la sono au château.' }
+      { t: 'Déposer le matériel au château, à l’emplacement du son' }
     ] },
 
   { id: 'S01', ch: 'S', t: 'Monter la sono', when: 'Vendredi', dur: '2 h 30', ppl: '2', after: ['S05'],
@@ -305,13 +324,88 @@ var F = [
       { t: 'Si besoin, accompagner quelqu’un jusqu’à sa chambre.' }
     ] },
 
-  { id: 'R01', ch: 'R', t: 'Récupérer et ranger les courses', when: 'Vendredi', dur: '1 h 30', ppl: '2',
-    mat: [{ t: 'Une voiture', i: 'voiture' }, { t: 'Numéro de commande', i: 'ticket' }],
+  { id: 'R01', ch: 'R', t: 'Livraison et rangement', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'La commande arrive au nom de Sissi entre 8h30 et 9h30. Elle contient trois lots : courses normales, brunch, alcool fort. L’équipe doit avoir la liste du brunch imprimée sous les yeux pour isoler ces produits dès le déchargement.',
+    mat: [{ t: 'La liste du brunch', s: 'imprimée', i: 'ticket' }, { t: 'Le bon de livraison', i: 'ticket' }, { t: 'Étiquette « BRUNCH — NE PAS TOUCHER »', i: 'carton' }],
     steps: [
-      { t: 'Aller au magasin et récupérer la commande : une dizaine de sacs.' },
-      { t: 'Revenir au château. Tout décharger en cuisine.' },
-      { t: 'Trier par repas. Le frais au frigo, le sec en réserve : une zone par repas.', v: [['Schéma', FIG.frigo]] },
-      { t: 'Sortir en premier ce qui sert au déjeuner de vendredi midi.' }
+      { t: 'Être au château à 8h30 et réceptionner au nom de Sissi' },
+      { t: 'Vérifier la commande contre le bon de livraison et signaler les manquants' },
+      { t: 'Courses normales : ranger dans les frigos et placards de la cuisine' },
+      { t: 'Brunch : isoler dans un frigo ou une étagère dédiée, étiquetée « BRUNCH — NE PAS TOUCHER »' },
+      { t: 'Alcool fort : ranger dans la cuisine' },
+      { t: 'Produits de salle de bain : répartir dans les chambres des invités' }
+    ] },
+
+  { id: 'R17', ch: 'R', t: 'Courses à Montagnat', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Fromage et charcuterie sont pour le brunch : ils rejoignent la zone brunch au retour. Le pain couvre trois repas : vendredi midi, vendredi soir et samedi matin.',
+    mat: [{ t: 'Une voiture', i: 'voiture' }],
+    steps: [
+      { t: 'Fromages, pour le brunch : Le Fromager Fabien Picard, 290 route de Certines, 01250 Montagnat. 06 24 83 66 25. 9h30–13h30 et 14h30–19h (à confirmer).' },
+      { t: 'Charcuterie, pour le brunch : La.Boucherie, chemin des Métrillots, 01250 Montagnat. 04 74 23 29 21.' },
+      { t: 'Pain, pour vendredi midi, vendredi soir et samedi matin : Boulangerie NÖL, 67 chemin du Moulin de Noirefontaine, 01250 Montagnat. 04 74 32 00 34. 6h–19h30.' }
+    ] },
+
+  { id: 'R18', ch: 'R', t: 'Caviste à Bourg-en-Bresse', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'La Cave du Grumeur, 37 rue Charles Robin (centre-ville), 04 74 45 26 99. Le caviste est prévenu de notre venue vendredi. Fermé de 12h30 à 14h.',
+    mat: [{ t: 'Une voiture', i: 'voiture' }],
+    steps: [
+      { t: 'Sélectionner 18 bouteilles de vin blanc' },
+      { t: 'Prévoir au moins 3 références : sur certaines, il n’a que 6 bouteilles en stock' },
+      { t: 'Acheter la bouteille de cognac' }
+    ],
+    note: 'Si les horaires collent, cette équipe peut enchaîner avec le drive de 15h45, dans la même ville (R19).' },
+
+  { id: 'R19', ch: 'R', t: 'Drive et huîtres, Leclerc Bourg-en-Bresse', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Retrait du drive de boissons soft à 15h45, puis achat des huîtres au rayon marée du même Leclerc. Le drive contient des glaçons : on ne traîne pas et on rentre directement au château.',
+    mat: [{ t: 'Une voiture assez grande', s: 'pour les packs', i: 'voiture' }, { t: 'Nom et numéro de la commande drive', i: 'ticket' }],
+    steps: [
+      { t: 'Avoir le nom et le numéro de la commande drive' },
+      { t: 'Partir avec une voiture assez grande pour les packs' },
+      { t: 'Acheter les huîtres au rayon marée' },
+      { t: 'Au retour : glaçons au congélateur en premier, softs en réserve, huîtres au frais' }
+    ] },
+
+  { id: 'A05', ch: 'A', t: 'État des lieux du château, à l’arrivée', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Première mission de la journée, avant la livraison et toute installation. Il protège la caution : tout ce qui n’est pas noté à l’entrée pourra nous être reproché à la sortie.',
+    mat: [{ t: 'Un téléphone', s: 'pour les photos', i: 'telephone' }],
+    steps: [
+      { t: 'Faire le tour avec le propriétaire ou son représentant' },
+      { t: 'Photographier chaque pièce utilisée, chambres comprises' },
+      { t: 'Noter les dégâts déjà présents (murs, sols, mobilier, vaisselle)' },
+      { t: 'Vérifier cuisine, frigos et placards disponibles pour la livraison' },
+      { t: 'Récupérer les clés et noter les consignes (chauffage, alarme, poubelles, horaires)' },
+      { t: 'Faire signer l’état des lieux et en garder une copie' }
+    ] },
+
+  { id: 'A06', ch: 'A', t: 'Récupérer Analyn à la gare', when: 'Vendredi', dur: '', ppl: '',
+    mat: [{ t: 'Une voiture', i: 'voiture' }],
+    steps: [
+      { t: 'Confirmer la gare et l’heure d’arrivée de son train' }
+    ] },
+
+  { id: 'A07', ch: 'A', t: 'Repérage avec Ron et Guillaume Blot', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Ron et Guillaume Blot passent au château pour un repérage. Une personne les accueille et leur fait faire le tour.',
+    mat: [],
+    steps: [
+      { t: 'Confirmer leur heure de venue au château' },
+      { t: 'Désigner qui les accueille et qui fait le tour avec eux (je suggère Guillaume avec Ron sur le son et Sissi avec Guillaume sur les photos)' }
+    ] },
+
+  { id: 'E01', ch: 'E', t: 'Répétition de la cérémonie', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Répétition avec Camille et David, les officiants, sur le lieu de la cérémonie de samedi.',
+    mat: [],
+    steps: [
+      { t: 'Caler l’heure avec Camille et David' },
+      { t: 'Avoir Emna avec nous à ce moment-là' },
+      { t: 'Faire un passage complet : entrées, prises de parole, remise des alliances, sortie' }
+    ] },
+
+  { id: 'E02', ch: 'E', t: 'Brief des enfants', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Un brief court au groupe d’enfants.',
+    mat: [],
+    steps: [
+      { t: 'Expliquer leur rôle et quand ils entrent' },
+      { t: 'Désigner un adulte référent pour Ozzy pendant la cérémonie' }
     ] },
 
   { id: 'B02', ch: 'B', t: 'Remettre les tables sous les numéros suspendus', when: 'Samedi', dur: '', ppl: '',
@@ -348,7 +442,7 @@ function setMyName(n) { try { localStorage.setItem(KEY + '-name', n); } catch (e
 
 /* ---------- rendu ---------- */
 var $ = function (id) { return document.getElementById(id); };
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
 var filter = 'all';
 function meta(f) { return [f.ppl ? esc(f.ppl) + ' pers.' : '', esc(f.dur)].filter(Boolean).join(' — '); }
 function nDone() { return F.filter(function (f) { return status(f.id) === 'done'; }).length; }
@@ -419,6 +513,7 @@ function renderFiche(id) {
     '</span><button class="ring" id="back" aria-label="Retour">←</button></header>';
   h += '<div class="fhead"><h1 class="ftitle"><span class="u">' + esc(f.t) + '</span></h1></div>';
   h += '<div class="facts"><div class="fact"><small>Équipe</small><b>' + (f.ppl ? esc(f.ppl) + ' pers.' : '—') + '</b></div><div class="fact"><small>Durée</small><b>' + (f.dur ? esc(f.dur) : '—') + '</b></div></div>';
+  if (f.intro) h += '<p class="intro">' + esc(f.intro) + '</p>';
   if (f.who) h += '<div class="sec"><span>' + esc(f.who) + '</span></div>';
   if (f.after && f.after.length) {
     h += '<div class="sec"><span>D’abord</span><span>' + f.after.length + '</span></div><div class="items">';
