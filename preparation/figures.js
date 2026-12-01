@@ -7,7 +7,7 @@ var deg = Math.PI / 180;
 
 /* ---------- plans de l'Orangerie ---------- */
 /* plan du dîner, d'après le Figma « plan masse - V5 », cadre 4_Dîner (1 unité = 1 cm) */
-var DINER = { A: 644, B: 1864, T: [[151, 170, '8'], [151, 510, '7'], [151, 1382, '4'], [151, 1672, '3'], [491, 170, '6'], [491, 510, '5'], [491, 1382, '2'], [491, 1672, '1']] };
+var DINER = { A: 590, B: 1864, T: [[140, 170, '8'], [140, 510, '7'], [140, 1382, '4'], [140, 1672, '3'], [450, 170, '6'], [450, 510, '5'], [450, 1382, '2'], [450, 1672, '1']] };
 function planTables(mode) {
   var keep = { A: D.ROOM.A, B: D.ROOM.B };
   D.ROOM.A = DINER.A; D.ROOM.B = DINER.B;
@@ -24,12 +24,12 @@ function planTables(mode) {
     }
   });
   if (mode !== 'nums') {
-    [170, 510, 1382, 1672].forEach(function (b) { var p = R.p(491, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
-    [151, 491].forEach(function (a) { var p = R.p(a, 1672); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
+    [170, 510, 1382, 1672].forEach(function (b) { var p = R.p(450, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
+    [140, 450].forEach(function (a) { var p = R.p(a, 1672); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
     var B = [0, 170, 510, 1382, 1672, 1864].map(function (b) { return R.p(D.ROOM.A, b); });
     s += chain(B, ['1,70', '3,40', '8,72', '2,90', '1,92'], -38, { textSide: 1 });
-    var A = [0, 151, 491, 644].map(function (a) { return R.p(a, D.ROOM.B); });
-    s += chain(A, ['1,51', '3,40', '1,53'], 24);
+    var A = [0, 140, 450, 590].map(function (a) { return R.p(a, D.ROOM.B); });
+    s += chain(A, ['1,40', '3,10', '1,40'], 24);
     s += cr(84, y1 + 52, 4, { f: C.dim, c: 'none' }) + tx(94, y1 + 55, 'Centre de la table au dîner', { size: 8 });
     s += tx(84, y1 + 68, 'Cotes en mètres, mesurées au sol depuis les murs', { size: 7.5, c: C.dim });
   }
@@ -45,7 +45,7 @@ function planCeremonie(hl) {
   var R = new D.RoomPlan(78, 44, 0.30), s = R.draw(), dimOp = function (k) { return hl && hl !== k ? 0.3 : 1; };
   var P = function (a, b) { return R.p(a, b); };
   // tables rangées sur les côtés
-  var TC = [[130, 160], [130, 395], [430, 160], [430, 395], [130, 1485], [130, 1720], [430, 1485], [430, 1720]];
+  var TC = [[140, 160], [140, 395], [450, 160], [450, 395], [140, 1485], [140, 1720], [450, 1485], [450, 1720]];
   TC.forEach(function (t) {
     var p = P(t[0], t[1]); s += cr(p[0], p[1], 82 * R.s, { f: hl === 'tables' ? C.accT : C.white, c: hl === 'tables' ? C.acc : C.ink, w: hl === 'tables' ? W : WT, op: hl && hl !== 'tables' ? 0.35 : 1 });
     if (hl === 'tables') s += cr(p[0], p[1], 1.8, { f: C.ink, c: 'none' });
@@ -75,10 +75,10 @@ function planCeremonie(hl) {
   if (hl === 'tables') {
     var Bt = [0, 160, 395, 1485, 1720, 1880].map(function (b) { return P(D.ROOM.A, b); });
     s += chain(Bt, ['1,60', '2,35', '10,90', '2,35', '1,60'], -38, { textSide: 1 });
-    [160, 395, 1485, 1720].forEach(function (b) { var p = P(430, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
-    var At = [0, 130, 430, 590].map(function (a) { return P(a, D.ROOM.B); });
-    s += chain(At, ['1,30', '3,00', '1,60'], 24);
-    [130, 430].forEach(function (a) { var p = P(a, 1720); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
+    [160, 395, 1485, 1720].forEach(function (b) { var p = P(450, b); s += ln(p[0] + 5, p[1], x1 + 34, p[1], { c: C.dim, w: WT, d: '1 3' }); });
+    var At = [0, 140, 450, 590].map(function (a) { return P(a, D.ROOM.B); });
+    s += chain(At, ['1,40', '3,10', '1,40'], 24);
+    [140, 450].forEach(function (a) { var p = P(a, 1720); s += ln(p[0], p[1] + 5, p[0], y1 + 22, { c: C.dim, w: WT, d: '1 3' }); });
   }
   if (hl === 'banquette') { var t2 = P(71, 940); s += lead(t2[0], t2[1], x1 - 30, t2[1] - 70, 'banquette', { c: C.acc, wt: 700 }); }
   if (hl === 'bancs') {
