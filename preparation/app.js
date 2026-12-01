@@ -324,7 +324,7 @@ var F = [
       { t: 'Si besoin, accompagner quelqu’un jusqu’à sa chambre.' }
     ] },
 
-  { id: 'R01', ch: 'R', t: 'Livraison et rangement', when: 'Vendredi', dur: '', ppl: '',
+  { id: 'R01', ch: 'R', t: 'Livraison et rangement', when: 'Vendredi', dur: '1 h 30', ppl: '2',
     intro: 'La commande arrive au nom de Sissi entre 8h30 et 9h30. Elle contient trois lots : courses normales, brunch, alcool fort. L’équipe doit avoir la liste du brunch imprimée sous les yeux pour isoler ces produits dès le déchargement.',
     mat: [{ t: 'La liste du brunch', s: 'imprimée', i: 'ticket' }, { t: 'Le bon de livraison', i: 'ticket' }, { t: 'Étiquette « BRUNCH — NE PAS TOUCHER »', i: 'carton' }],
     steps: [
