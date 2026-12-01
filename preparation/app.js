@@ -432,6 +432,24 @@ var F = [
       { t: 'Les garder de côté, toutes ensemble.' }
     ] },
 
+  { id: 'R22', ch: 'R', t: 'Préparer les caisses du bar sous la table du bar', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Le bar est tenu par Pignol, on ne s’en occupe pas. On prépare seulement les caisses d’alcools et de softs pour après : samedi soir, quand le traiteur part, il suffit de les sortir sur la table.',
+    mat: [{ t: 'Des caisses' }, { t: 'Gin', s: '3 bouteilles' }, { t: 'Vodka', s: '2 bouteilles' }, { t: 'Whisky', s: '2 bouteilles' }, { t: 'Rhum ambré', s: '1 bouteille' }, { t: 'Rhum blanc', s: '1 bouteille' }, { t: 'Cognac', s: '1 bouteille' }, { t: 'Tonic', s: '10 bouteilles de 1 L' }, { t: 'Cola', s: '8 bouteilles de 1,5 L' }, { t: 'Jus d’orange', s: '4 bouteilles de 1 L' }, { t: 'Eau gazeuse', s: '6 bouteilles de 1 L' }, { t: 'Eau plate', s: '8 bouteilles de 1,5 L' }, { t: 'Jus de citron', s: '2 bouteilles de 1 L' }, { t: 'Ginger beer', s: '6 bouteilles de 20 cl' }, { t: 'Sirop de sucre', s: '1 bouteille' }, { t: 'Grenadine', s: '1 bouteille' }],
+    steps: [
+      { t: 'Prendre dans les courses les alcools et les softs de la liste.' },
+      { t: 'Les ranger dans les caisses.' },
+      { t: 'Cacher les caisses sous la table du bar.' }
+    ] },
+
+  { id: 'R23', ch: 'R', t: 'Installer le coin des bons alcools', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Un petit coin salon pour se poser et prendre un très bon whisky. Ces alcools ne servent pas aux cocktails.',
+    mat: [{ t: 'Une petite desserte' }, { t: '4 ou 5 très bonnes bouteilles', s: 'whisky et autres' }, { t: 'Quelques verres' }],
+    steps: [
+      { t: 'Trouver un endroit dans un des salons.' },
+      { t: 'Y installer la petite desserte.' },
+      { t: 'Poser dessus les 4 ou 5 bouteilles et les verres.' }
+    ] },
+
   { id: 'E01', ch: 'E', t: 'Répétition de la cérémonie', when: 'Vendredi', dur: '', ppl: '',
     intro: 'Répétition avec Camille et David, les officiants, sur le lieu de la cérémonie de samedi.',
     mat: [],
