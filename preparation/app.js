@@ -130,13 +130,15 @@ var F = [
       { t: 'Commencer par une seule table pour tester. Couper la mousse si besoin. Puis faire les 7 autres.' }
     ] },
 
-  { id: 'T06', ch: 'T', t: 'Cacher les centres de table sous les tables', when: 'Vendredi', dur: '15 min', ppl: '1', after: ['T02', 'T03', 'T04'],
-    mat: [{ t: 'Les 8 miroirs préparés', img: P.miroir }, { t: 'Les 8 plateaux tournants', img: P.plateau }, { t: 'Les 8 groupes de bougeoirs', img: P.bougeoirsA }],
+  { id: 'T06', ch: 'T', t: 'Monter les centres de table et les cacher sous les tables', when: 'Vendredi', dur: '30 min', ppl: '1', after: ['T02', 'T03', 'T04'],
+    mat: [{ t: 'Les 8 miroirs préparés', img: P.miroir }, { t: 'Les 8 plateaux tournants', img: P.plateau }, { t: 'Les 8 groupes de bougeoirs', s: 'avec leurs bougies', img: P.bougeoirsA }],
     steps: [
-      { t: 'Sous chaque table, au centre : un miroir avec ses vis, un plateau tournant, un groupe de 6 bougeoirs avec leurs bougies.', v: [['Élévation', FIG.t6Sous]] },
+      { t: 'Poser le miroir sur le plateau tournant : les patins le calent tout seuls.' },
+      { t: 'Enfiler les 6 bougeoirs, avec leurs bougies, sur les vis du miroir : jamais deux fois la même taille.', v: [['Éclaté', FIG.eclate], ['Monté', FIG.assemble]] },
+      { t: 'Poser le centre de table monté sous sa table, au centre.', v: [['Élévation', FIG.t6Sous]] },
       { t: 'Vérifier que rien ne se voit : la nappe doit tout cacher.' }
     ],
-    note: 'C’est une surprise. Les centres de table ne s’assemblent que samedi (B06).' },
+    note: 'C’est une surprise. Samedi, Emna n’aura qu’à les sortir et les poser sur les tables (B06).' },
 
   { id: 'T07', ch: 'T', t: 'Dresser les tables du dîner, avec les menus', when: 'Vendredi', dur: '', ppl: '',
     mat: [],
@@ -416,13 +418,11 @@ var F = [
     ],
     note: 'Sous chaque table il y a les éléments du centre de table (T06). Les déplacer avec la table.' },
 
-  { id: 'B06', ch: 'B', t: 'Assembler les centres de table', when: 'Samedi', dur: '30 min', ppl: '1', after: ['B02'],
-    mat: [{ t: 'Sous chaque table : miroir, plateau, bougeoirs', img: P.miroir }],
+  { id: 'B06', ch: 'B', t: 'Poser les centres de table sur les tables', when: 'Samedi', dur: '15 min', ppl: '1', after: ['B02'], who: 'Emna',
+    mat: [{ t: 'Sous chaque table : le centre de table monté', img: P.miroir }],
     steps: [
-      { t: 'Sortir de sous la table le miroir, le plateau tournant et les 6 bougeoirs.' },
-      { t: 'Poser le plateau tournant au milieu de la couronne de mousse.' },
-      { t: 'Poser le miroir dessus : les patins le calent tout seuls.' },
-      { t: 'Enfiler les 6 bougeoirs sur les vis : jamais deux fois la même taille.', v: [['Éclaté', FIG.eclate], ['Monté', FIG.assemble]] }
+      { t: 'Sortir le centre de table de sous la table. Il est déjà monté.' },
+      { t: 'Le poser au milieu de la couronne de mousse.', v: [['Monté', FIG.assemble]] }
     ] }
 ];
 var BY = {}; F.forEach(function (f) { BY[f.id] = f; });

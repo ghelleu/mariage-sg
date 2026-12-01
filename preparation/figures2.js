@@ -177,14 +177,19 @@ function t6Sous() {
   s += ln(cx - rT + 14, top + 6, cx - rT + 8, fl, { w: W }) + ln(cx + rT - 14, top + 6, cx + rT - 8, fl, { w: W });
   // nappe qui tombe presque au sol
   s += pa('M' + (cx - rT - 2) + ' ' + (top - 2) + ' L' + (cx + rT + 2) + ' ' + (top - 2) + ' L' + (cx + rT + 8) + ' ' + (fl - 10) + ' L' + (cx - rT - 8) + ' ' + (fl - 10) + ' Z', { c: C.ink, w: WT, d: '4 3' });
-  // sous la table : miroir, plateau, bougeoirs
-  s += rc(cx - 46, fl - 3, 92, 3, { f: C.glass });
-  [-30, -18, -6, 6, 18, 30].forEach(function (d) { s += ln(cx + d, fl - 3, cx + d, fl - 12, { w: W }); });
-  s += rc(cx - 74, fl - 12, 22, 12, { f: '#3A3A3A' });
-  [0, 1, 2, 3, 4, 5].forEach(function (i) { var x = cx + 56 + (i % 3) * 8, y = fl - (i < 3 ? 0 : 0); s += rc(x - 1.5, y - 30 + i * 2, 3, 30 - i * 2, { f: C.metal, w: WT }); s += rc(x - 2.5, y - 44 + i * 2, 5, 14, { f: C.wine, w: WT }); });
-  s += lead(cx - 63, fl - 12, 40, fl + 30, 'Plateau tournant', {});
-  s += lead(cx + 10, fl - 3, 150, fl + 50, 'Miroir + vis, pointes en haut', {});
-  s += lead(cx + 64, fl - 36, 262, 86, 'Bougeoirs', {});
+  // sous la table : le centre de table déjà monté (plateau tournant, miroir, bougeoirs et bougies)
+  var mw = 64, my = fl - 9;
+  s += rc(cx - 18, fl - 6, 36, 6, { f: '#3A3A3A' });
+  s += rc(cx - mw / 2, my - 3, mw, 3, { f: C.glass });
+  var hs = [34, 28, 24, 20, 16, 13];
+  [-26, -16, -6, 4, 14, 24].forEach(function (d, i) {
+    var x = cx + d + 1, h = hs[[0, 3, 1, 4, 2, 5][i]];
+    s += rc(x - 1.2, my - 3 - h, 2.4, h, { f: C.metal, w: WT });
+    s += rc(x - 3, my - 3 - h - 4, 6, 4, { f: C.metal, w: WT });
+    s += rc(x - 2.2, my - 3 - h - 16, 4.4, 12, { f: C.wine, w: WT });
+  });
+  s += lead(cx + 30, my - 26, 200, fl + 54, 'Centre de table déjà monté', { wt: 700 });
+  s += lead(cx - 18, fl - 3, 40, fl + 34, 'Plateau tournant', {});
   s += lead(cx - rT - 5, fl - 60, 60, 86, 'Nappe : cache tout', { c: C.acc, wt: 700 });
   s += tag(cx, 40, 'Sous chaque table, au centre', { a: 'middle' });
   return svg(340, 296, s, H.def);
