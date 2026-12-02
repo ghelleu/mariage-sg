@@ -248,7 +248,8 @@ var F = [
   { id: 'D07', ch: 'D', t: 'Coller les noms des chambres', when: 'Vendredi', dur: '1 h 30', ppl: '',
     mat: [{ t: 'Cartons des noms de chambre' }],
     steps: [
-      { t: 'Repérer sur le plan à qui est chaque chambre. Toucher le plan pour l’ouvrir en grand.', v: [['Plan · aile gauche', FIG.d7Gauche], ['Plan · aile droite', FIG.d7Droite]] },
+      { t: 'Repérer sur le plan à qui est chaque chambre. Toucher le plan pour l’ouvrir en grand.', v: [['Plan · aile gauche', FIG.d7Gauche], ['Plan · aile droite', FIG.d7Droite]],
+        pv: [['Aile gauche · haut', FIG.d7P1], ['Aile gauche · bas', FIG.d7P2], ['Aile droite · haut', FIG.d7P3], ['Aile droite · bas', FIG.d7P4], ['Hors du plan, en bas à droite', FIG.d7P5]], pages: 2, pt: 'Repérer sur le plan à qui est chaque chambre.' },
       { t: 'Coller chaque carton sur la porte de sa chambre.' }
     ] },
 
@@ -476,6 +477,8 @@ var F = [
     ] }
 ];
 var BY = {}; F.forEach(function (f) { BY[f.id] = f; });
+window.PREP = { F: F, CHAPS: CHAPS, IC: IC };
+if (!document.getElementById('view')) return;
 
 /* ---------- statuts ---------- */
 var KEY = 'prep-mariage-sg-v1';

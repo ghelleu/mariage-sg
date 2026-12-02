@@ -432,7 +432,13 @@ function d13Face() {
 function img(src) { return '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="" style="display:block;width:100%;height:auto"></a>'; }
 function d7Gauche() { return img('img/chambres_g.jpg'); }
 function d7Droite() { return img('img/chambres_d.jpg'); }
+function pimg(src) { return '<img src="' + src + '" alt="" style="display:block;width:100%;height:auto">'; }
+function d7P1() { return pimg('img/chambres_p1.jpg'); }
+function d7P2() { return pimg('img/chambres_p2.jpg'); }
+function d7P3() { return pimg('img/chambres_p3.jpg'); }
+function d7P4() { return pimg('img/chambres_p4.jpg'); }
+function d7P5() { return '<img src="img/chambres_p5.jpg" alt="" style="display:block;width:32%;height:auto">'; }
 var F = G.FIG;
 F.crSegment = crSegment; F.c3Fils = c3Fils; F.c3Iso = c3Iso; F.c3Pli = c3Pli; F.c3Boucle = c3Boucle; F.c3Mousqueton = c3Mousqueton;
-F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.d13Plan = d13Plan; F.d13Face = d13Face; F.c5Rallonge = c5Rallonge; F.c5Trajet = c5Trajet; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
+F.t6Sous = t6Sous; F.d5Elev = d5Elev; F.d5Fix = d5Fix; F.d11Coupe = d11Coupe; F.d11Face = d11Face; F.d18Menu = d18Menu; F.d13Plan = d13Plan; F.d13Face = d13Face; F.c5Rallonge = c5Rallonge; F.c5Trajet = c5Trajet; F.d7Gauche = d7Gauche; F.d7Droite = d7Droite; F.d7P1 = d7P1; F.d7P2 = d7P2; F.d7P3 = d7P3; F.d7P4 = d7P4; F.d7P5 = d7P5; F.t7Plier = t7Plier; F.t7Coupe = t7Coupe; F.t7Plan = t7Plan;
 })(window);

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Préparation · Montplaisant · Fiches papier</title>
+<style>
+@page { size: A4; margin: 11mm 12mm 12mm; }
+:root { --ink:#13200F; --mute:#6b7466; --line:#13200F; --lilac:#BBA6F2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--ink); font-family: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-size: 10.5pt; line-height: 1.32; }
+.page { break-after: page; overflow: hidden; }
+.page:last-child { break-after: auto; }
+/* sommaire */
+.cover h1 { font-size: 30pt; font-weight: 400; letter-spacing: -.02em; margin: 0 0 2mm; line-height: 1.05; }
+.cover .sub { color: var(--mute); margin: 0 0 7mm; font-size: 10.5pt; }
+.cols { columns: 3; column-gap: 7mm; }
+.grp { break-inside: avoid; margin: 0 0 5mm; }
+.grp h2 { font-size: 9pt; font-weight: 500; text-transform: none; color: var(--mute); margin: 0 0 1.5mm; border-bottom: 1px solid var(--line); padding-bottom: 1mm; }
+.li { display: grid; grid-template-columns: 4.5mm 10mm 1fr; gap: 1.4mm; align-items: baseline; padding: .8mm 0; border-bottom: .3px solid #c9ccc4; font-size: 8.6pt; line-height: 1.2; }
+.box { width: 3.4mm; height: 3.4mm; border: 1px solid var(--ink); display: inline-block; transform: translateY(.5mm); }
+.code { display: inline-block; background: var(--ink); color: #fff; font-weight: 600; letter-spacing: .03em; font-size: 8.5pt; padding: .5mm 1.4mm .3mm; text-align: center; }
+/* fiche */
+.hd { display: grid; grid-template-columns: auto 1fr auto; gap: 4mm; align-items: start; border-bottom: 1.4px solid var(--line); padding-bottom: 3mm; }
+.hd .code { font-size: 15pt; padding: 1.2mm 2.6mm .9mm; }
+.hd .ch { color: var(--mute); font-size: 9pt; }
+.hd h1 { font-size: 19pt; font-weight: 400; letter-spacing: -.015em; margin: .6mm 0 0; line-height: 1.1; }
+.sign { font-size: 9pt; text-align: right; line-height: 1.9; white-space: nowrap; }
+.sign .box { width: 4.2mm; height: 4.2mm; }
+.facts { display: flex; gap: 8mm; font-size: 9.5pt; padding: 2.2mm 0; border-bottom: .5px solid var(--line); }
+.facts b { font-weight: 600; }
+.facts span small { color: var(--mute); margin-right: 1.2mm; }
+.intro { font-size: 10.5pt; margin: 3mm 0 0; }
+h3 { font-size: 8.5pt; font-weight: 500; color: var(--mute); margin: 4mm 0 1.5mm; letter-spacing: .02em; }
+.mat { columns: 2; column-gap: 8mm; font-size: 9.5pt; }
+.mat div { break-inside: avoid; padding: .7mm 0; display: grid; grid-template-columns: 5mm 1fr; }
+.mat small { color: var(--mute); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; }
+.st { break-inside: avoid; border-top: .6px solid var(--line); padding-top: 1.6mm; }
+.st.full { grid-column: 1 / -1; }
+.st .n { font-size: 8.5pt; font-weight: 600; margin-right: 1.5mm; }
+.st p { margin: 0; font-size: 10.5pt; }
+.fig { margin-top: 1.5mm; }
+.fig .cap { font-size: 7.5pt; color: var(--mute); margin-bottom: .5mm; }
+.fig svg { display: block; width: 100%; height: auto; max-height: 92mm; }
+.fig img { display: block; width: 100%; height: auto; max-height: 92mm; object-fit: contain; }
+.fig .wide { overflow: visible; }
+.fig .wide svg { width: 100% !important; }
+.note { margin-top: 4mm; background: var(--lilac); padding: 2.4mm 3mm; font-size: 10pt; break-inside: avoid; }
+.foot { position: fixed; bottom: -7mm; left: 0; right: 0; font-size: 7pt; color: var(--mute); display: flex; justify-content: space-between; }
+.fit1 .steps { grid-template-columns: 1fr 1fr 1fr; gap: 2.5mm 5mm; }
+.fit1 .fig svg, .fit1 .fig img { max-height: 70mm; }
+.fit2 .steps { grid-template-columns: 1fr 1fr 1fr; gap: 2mm 4mm; }
+.fit2 .fig svg, .fit2 .fig img { max-height: 54mm; }
+.fit2 .st p { font-size: 9.6pt; }
+.fit2 h3 { margin-top: 3mm; }
+.fit3 .steps { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 2mm 3.5mm; }
+.fit3 .fig svg, .fit3 .fig img { max-height: 46mm; }
+.fit3 .st p { font-size: 9pt; }
+.fit3 .st.full .fig svg { max-height: 58mm; }
+.fit4 .steps { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1.5mm 3mm; }
+.fit4 .fig svg, .fit4 .fig img { max-height: 38mm; }
+.fit4 .st p { font-size: 8.8pt; }
+.fit4 .st.full .fig svg { max-height: 44mm; }
+.fit4 .mat { columns: 3; font-size: 8.8pt; }
+.roomy .st:has(.fig) { grid-column: 1 / -1; }
+.roomy .fig svg, .roomy .fig img { max-height: 125mm; margin: 0 auto; }
+.roomy .fig { max-width: 150mm; }
+.page.multi { overflow: visible; }
+.multi .fig { break-inside: avoid; }
+.multi .st { break-inside: auto; }
+.multi .fig img { max-height: none; }
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script src="draw.js?v=23"></script>
+<script src="figures.js?v=23"></script>
+<script src="figures2.js?v=23"></script>
+<script src="app.js?v=23"></script>
+<script src="print.js?v=23"></script>
+</body>
+</html>
