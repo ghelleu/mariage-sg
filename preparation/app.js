@@ -1,4 +1,4 @@
-/* Préparation S&G · fiches et interface. Statuts gardés sur le téléphone (localStorage). */
+/* Préparation S&G · fiches et interface. Statuts partagés via le Google Sheet (onglet 13_Statuts) quand SYNC est renseigné. */
 (function () {
 'use strict';
 var FIG = window.FIG;
@@ -478,6 +478,35 @@ function status(id) { return (ST[id] && ST[id].s) || 'todo'; }
 function setStatus(id, s, who) {
   if (s === 'todo') delete ST[id]; else ST[id] = { s: s, who: who || (ST[id] && ST[id].who) || '', at: Date.now() };
   save(); render();
+  push(id, s, (ST[id] && ST[id].who) || '');
+}
+
+/* ---------- synchronisation entre tous les téléphones (Google Sheet, onglet 13_Statuts) ---------- */
+var SYNC = '';
+var syncOK = false, lastJSON = '';
+function apply(data) {
+  if (!data || data.error) return;
+  var next = {};
+  Object.keys(data).forEach(function (k) { if (data[k].s && data[k].s !== 'todo') next[k] = { s: data[k].s, who: data[k].who || '', at: data[k].t || 0 }; });
+  var j = JSON.stringify(next);
+  syncOK = true;
+  if (j === lastJSON) return;
+  lastJSON = j; ST = next; save();
+  if (!document.querySelector('.dlg.on')) render();
+}
+function pull() {
+  if (!SYNC) return;
+  fetch(SYNC + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(apply).catch(function () { syncOK = false; });
+}
+function push(id, s, who) {
+  if (!SYNC) return;
+  fetch(SYNC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id: id, s: s, who: who }) })
+    .then(function (r) { return r.json(); }).then(apply).catch(function () { syncOK = false; setTimeout(function () { push(id, s, who); }, 5000); });
+}
+if (SYNC) {
+  pull();
+  setInterval(function () { if (!document.hidden) pull(); }, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
 }
 function myName() { try { return localStorage.getItem(KEY + '-name') || ''; } catch (e) { return ''; } }
 function setMyName(n) { try { localStorage.setItem(KEY + '-name', n); } catch (e) {} }
@@ -516,7 +545,7 @@ function renderList() {
     });
     h += '</div>';
   });
-  h += '<p class="foot">Les statuts sont gardés sur ce téléphone.</p>';
+  h += '<p class="foot">' + (SYNC ? 'Statuts partagés entre tous les téléphones, mis à jour toutes les 8 secondes.' : 'Les statuts sont gardés sur ce téléphone.') + '</p>';
   $('view').innerHTML = h;
   $('act').classList.add('hidden');
 }
