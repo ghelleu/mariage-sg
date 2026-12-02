@@ -60,7 +60,7 @@ var LIM = 274 * 96 / 25.4 - 6;
 var imgs = [].slice.call(document.images);
 Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })).then(function () {
 [].forEach.call(document.querySelectorAll('section.page:not(.multi)'), function (sec) {
-  var lv = ['', 'fit1', 'fit2', 'fit3', 'fit4'];
+  var lv = ['', 'fit1', 'fit2', 'fit3', 'fit4', 'fit5'];
   for (var i = 1; i < lv.length && sec.scrollHeight > LIM; i++) { if (lv[i - 1]) sec.classList.remove(lv[i - 1]); sec.classList.add(lv[i]); }
   if (sec.scrollHeight > LIM) sec.setAttribute('data-over', '1');
   else if (!/fit/.test(sec.className) && sec.querySelector('.fig') && sec.scrollHeight < LIM * 0.62) {

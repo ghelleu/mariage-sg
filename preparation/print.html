@@ -67,7 +67,14 @@ h3 { font-size: 8.5pt; font-weight: 500; color: var(--mute); margin: 4mm 0 1.5mm
 .roomy .st:has(.fig) { grid-column: 1 / -1; }
 .roomy .fig svg, .roomy .fig img { max-height: 125mm; margin: 0 auto; }
 .roomy .fig { max-width: 150mm; }
-.page.multi { overflow: visible; }
+.page.multi, .page[data-over] { overflow: visible; }
+.fit5 .steps { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1.2mm 3mm; }
+.fit5 .fig svg, .fit5 .fig img { max-height: 33mm; }
+.fit5 .st p { font-size: 8.5pt; }
+.fit5 .st.full .fig svg { max-height: 38mm; }
+.fit5 .mat { columns: 3; font-size: 8.5pt; }
+.fit5 h3 { margin: 2mm 0 1mm; }
+.fit5 .intro, .fit5 .note { font-size: 9pt; }
 .multi .fig { break-inside: avoid; }
 .multi .st { break-inside: auto; }
 .multi .fig img { max-height: none; }
