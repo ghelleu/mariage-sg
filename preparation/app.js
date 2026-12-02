@@ -465,6 +465,14 @@ var F = [
     steps: [
       { t: 'Expliquer leur rôle et quand ils entrent' },
       { t: 'Désigner un adulte référent pour Ozzy pendant la cérémonie' }
+    ] },
+
+  { id: 'E03', ch: 'E', t: 'Remplir les sachets de pétales rouges', when: 'Vendredi', dur: '', ppl: '',
+    intro: 'Les invités lancent les pétales pendant la cérémonie.',
+    mat: [{ t: 'Les sachets' }, { t: 'Les pétales rouges' }],
+    steps: [
+      { t: 'Remplir chaque sachet de pétales rouges.' },
+      { t: 'Les garder ensemble, prêts pour la cérémonie.' }
     ] }
 ];
 var BY = {}; F.forEach(function (f) { BY[f.id] = f; });
