@@ -102,7 +102,7 @@ var F = [
     steps: [
       { t: 'Mettre 3 piles AAA dans chaque plateau tournant.', v: [['Iso', FIG.isoPiles]] },
       { t: 'Poser le miroir sur une surface propre, face brillante dessous. Poser le plateau au centre. Tracer le contour au crayon.' },
-      { t: 'Coller 4 patins autour du contour, serrés contre le plateau. Enlever le plateau.', v: [['Plan', FIG.planDos], ['Détail A', FIG.detailPatin]] },
+      { t: 'Coller 4 patins autour du contour, en laissant un petit jeu : ils ne doivent pas toucher le plateau, sinon ça frotte et ça ne tourne plus. Enlever le plateau.', v: [['Plan', FIG.planDos], ['Détail A', FIG.detailPatin]] },
       { t: 'Retourner le miroir. Coller 6 vis tête plate, pointe en haut, sur un cercle de Ø 22 cm : une tous les 60°.', v: [['Plan', FIG.planDessus], ['Coupe A-A', FIG.coupeMiroir]] },
       { t: 'Une petite goutte de colle par vis, pas plus : elle ne doit presque pas dépasser.', v: [['Détail B', FIG.detailVis]] },
       { t: 'Laisser sécher.' }

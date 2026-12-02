@@ -180,14 +180,14 @@ function planDos() {
   var k = 6, cx = 140, cy = 118, s = '';
   s += cr(cx, cy, 15 * k, { f: C.glass });
   s += cr(cx, cy, 6.5 * k, { c: C.ink, w: W, d: '4 3' });
-  [45, 135, 225, 315].forEach(function (a) { var r = 7.75 * k; s += cr(cx + r * Math.cos(a * deg), cy + r * Math.sin(a * deg), 1.25 * k, { f: C.felt }); });
+  [45, 135, 225, 315].forEach(function (a) { var r = 8.25 * k; s += cr(cx + r * Math.cos(a * deg), cy + r * Math.sin(a * deg), 1.25 * k, { f: C.felt }); });
   // cotes
   s += ln(cx - 90, cy, cx - 90, cy + 108, { c: C.dim, w: WT }) + ln(cx + 90, cy, cx + 90, cy + 108, { c: C.dim, w: WT });
   s += dim(cx - 90, cy + 104, cx + 90, cy + 104, 'Ø 30', 0, { noExt: true });
   s += dim(cx - 39, cy, cx + 39, cy, 'Ø 13', 0, { noExt: true });
-  s += loupe(cx + 7.75 * k * 0.707, cy + 7.75 * k * 0.707, 15, 'A');
+  s += loupe(cx + 8.25 * k * 0.707, cy + 8.25 * k * 0.707, 15, 'A');
   s += lead(cx + 39 * Math.cos(-100 * deg), cy + 39 * Math.sin(-100 * deg), 270, 22, 'contour crayon', {});
-  s += lead(cx + 7.75 * k * 0.707 + 5, cy - 7.75 * k * 0.707, 270, 48, 'patin × 4', { wt: 700 });
+  s += lead(cx + 8.25 * k * 0.707 + 5, cy - 8.25 * k * 0.707, 270, 48, 'patin × 4', { wt: 700 });
   s += lead(cx + 90 * Math.cos(-15 * deg), cy + 90 * Math.sin(-15 * deg), 270, 76, 'dos du miroir', {});
   s += tx(cx, cy + 128, 'face brillante contre la table', { a: 'middle', size: 8, c: C.acc, wt: 700 });
   return svg(340, 255, s);
@@ -196,11 +196,14 @@ function detailPatin() {
   var s = '', k = 26, cx = 60, cy = 210;
   // bord du plateau (arc)
   s += pa('M' + (cx + 6.5 * k * Math.cos(-70 * deg)) + ' ' + (cy + 6.5 * k * Math.sin(-70 * deg)) + ' A' + 6.5 * k + ' ' + 6.5 * k + ' 0 0 1 ' + (cx + 6.5 * k * Math.cos(-5 * deg)) + ' ' + (cy + 6.5 * k * Math.sin(-5 * deg)), { c: C.ink, w: W, d: '5 4' });
-  var px = cx + 7.75 * k * Math.cos(-38 * deg), py = cy + 7.75 * k * Math.sin(-38 * deg);
+  var px = cx + 8.25 * k * Math.cos(-38 * deg), py = cy + 8.25 * k * Math.sin(-38 * deg);
   s += cr(px, py, 1.25 * k, { f: C.felt });
   s += lead(px + 22, py - 18, 300, 30, 'patin feutre Ø 2,5', { wt: 700 });
   var tpx = cx + 6.5 * k * Math.cos(-38 * deg), tpy = cy + 6.5 * k * Math.sin(-38 * deg);
-  s += lead(tpx, tpy, 300, 150, 'touche le contour', { c: C.acc, wt: 700 });
+  var gx = cx + 7 * k * Math.cos(-38 * deg), gy = cy + 7 * k * Math.sin(-38 * deg);
+  s += ln(tpx, tpy, cx + 7.5 * k * Math.cos(-38 * deg), cy + 7.5 * k * Math.sin(-38 * deg), { c: C.acc, w: 1.6 });
+  s += lead(gx, gy, 170, 150, 'Petit jeu : ne touche pas', { c: C.acc, wt: 700 });
+  s += tx(159, 166, 'Sinon ça frotte et ça ne tourne plus', { a: 'end', size: 7.5, c: C.acc });
   s += lead(cx + 6.5 * k * Math.cos(-12 * deg), cy + 6.5 * k * Math.sin(-12 * deg), 300, 190, 'contour du plateau', {});
   return svg(340, 215, s);
 }
@@ -226,7 +229,7 @@ function coupeMiroir() {
   // miroir en coupe
   s += rc(x0, yM, 30 * k, 3.6, { f: H.url });
   // patins
-  [7.75 - 1.25, -7.75 - 1.25].forEach(function (a) { s += rc(x0 + (15 + a) * k, yM + 3.6, 2.5 * k, 3.6, { f: C.felt }); });
+  [8.25 - 1.25, -8.25 - 1.25].forEach(function (a) { s += rc(x0 + (15 + a) * k, yM + 3.6, 2.5 * k, 3.6, { f: C.felt }); });
   // plateau en dessous
   s += rc(x0 + (15 - 6.5) * k, yM + 7.2, 13 * k, 36, { c: C.ink, w: W, d: '4 3' });
   s += ln(x0 - 10, yM + 43.2, x0 + 30 * k + 10, yM + 43.2, { w: W });
