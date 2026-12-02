@@ -490,7 +490,7 @@ function setStatus(id, s, who) {
 }
 
 /* ---------- synchronisation entre tous les téléphones (Google Sheet, onglet 13_Statuts) ---------- */
-var SYNC = '';
+var SYNC = 'https://script.google.com/macros/s/AKfycbwsjzx6wvqJ6dHCDlH0xHNJVgBGh_w-tc_H0NLpFiqDlySC_WVvs9YYs3E4JLQvcmlZ/exec';
 var syncOK = false, lastJSON = '';
 function apply(data) {
   if (!data || data.error) return;
